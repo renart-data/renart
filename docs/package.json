@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "asciinema-player": "3.17.0",
+    "asciinema-player": "3.19.0",
     "hast-util-select": "^6.0.4",
     "hast-util-to-string": "^3.0.1",
     "rehype-parse": "^9.0.1",
