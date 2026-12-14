@@ -52,14 +52,15 @@ func TestAccessAuthOffKeepsGuardBehaviour(t *testing.T) {
 		header map[string]string
 		status int
 	}{
-		{name: "get without credentials", method: http.MethodGet, target: "/api/workspace", status: http.StatusNoContent},
-		{name: "html navigation", method: http.MethodGet, target: "/", header: map[string]string{"Accept": "text/html"}, status: http.StatusNoContent},
-		{name: "auth path falls through", method: http.MethodGet, target: "/auth", status: http.StatusNoContent},
-		{name: "post without origin", method: http.MethodPost, target: "/api/run", status: http.StatusNoContent},
+		{name: "get without credentials", method: http.MethodGet, target: "http://127.0.0.1:8080/api/workspace", status: http.StatusNoContent},
+		{name: "html navigation", method: http.MethodGet, target: "http://127.0.0.1:8080/", header: map[string]string{"Accept": "text/html"}, status: http.StatusNoContent},
+		{name: "auth path falls through", method: http.MethodGet, target: "http://127.0.0.1:8080/auth", status: http.StatusNoContent},
+		{name: "post without origin", method: http.MethodPost, target: "http://127.0.0.1:8080/api/run", status: http.StatusNoContent},
 		{name: "post with loopback origin", method: http.MethodPost, target: "http://127.0.0.1:8080/api/run", header: map[string]string{"Origin": "http://127.0.0.1:5173"}, status: http.StatusNoContent},
 		{name: "cross-origin post", method: http.MethodPost, target: "http://127.0.0.1:8080/api/run", header: map[string]string{"Origin": "https://evil.example"}, status: http.StatusForbidden},
-		{name: "wrong token", method: http.MethodGet, target: "/api/workspace", header: map[string]string{"X-Renart-Token": "nope"}, status: http.StatusForbidden},
-		{name: "access-like token is not special", method: http.MethodGet, target: "/api/workspace", header: map[string]string{"Authorization": "Bearer " + testAccessToken}, status: http.StatusForbidden},
+		{name: "wrong token", method: http.MethodGet, target: "http://127.0.0.1:8080/api/workspace", header: map[string]string{"X-Renart-Token": "nope"}, status: http.StatusForbidden},
+		{name: "rebound host", method: http.MethodGet, target: "http://rebound.example:8080/api/workspace", status: http.StatusForbidden},
+		{name: "access-like token is not special", method: http.MethodGet, target: "http://127.0.0.1:8080/api/workspace", header: map[string]string{"Authorization": "Bearer " + testAccessToken}, status: http.StatusForbidden},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

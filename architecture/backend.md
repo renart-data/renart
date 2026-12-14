@@ -243,6 +243,11 @@ checks. Unauthenticated requests get a status-only `/api/health`, a redirect to
 `/auth` for HTML navigations, and 401 otherwise. Remote addresses are never
 trusted. It is one shared token, not user accounts, and needs TLS to stay
 secret on the network. `standalone` never turns it on.
+Without access auth the guard also checks `Host` on every request (reads, SSE
+and writes): only `localhost`, `*.localhost` and IP literals pass, so a DNS
+rebinding page, whose Origin equals its own Host, cannot use the API.
+Discovery-token requests skip the Host check; with access auth the host-scoped
+cookie does that job instead.
 The browser listener is bound and starts accepting connections before project
 recovery and the initial workspace parse. A startup gate holds those requests
 until the project router is fully initialized, so a large state-database check
@@ -1704,8 +1709,9 @@ asset.
   if transport, composition-root, or service-facade dependencies point back
   into lower layers.
 - **Middleware** (`httpapi/middleware.go`): zap request logging, panic
-  recovery, and an Origin/Host guard on state-changing requests (loopback
-  origins are trusted so the Vite dev proxy works). SSE keeps the write
+  recovery, a loopback/IP `Host` check without access auth (DNS rebinding),
+  and an Origin guard on state-changing requests (loopback origins are
+  trusted so the Vite dev proxy works). SSE keeps the write
   timeout off; read/idle timeouts are set.
 - **Path safety.** All asset/pipeline ID decoding funnels through
   `WorkspaceResolver.SafeJoin`.

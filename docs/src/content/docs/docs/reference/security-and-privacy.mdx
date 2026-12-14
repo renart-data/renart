@@ -26,6 +26,12 @@ proxy. Without TLS the token and all traffic cross the network unencrypted.
 The token is one shared secret, not user accounts or roles: anyone who holds
 it can edit files and run code.
 
+Without an access token, Renart answers only requests addressed to
+`localhost`, a name under `.localhost`, or an IP address. That keeps websites
+from reaching it by pointing their own domain at `127.0.0.1` (DNS rebinding).
+To serve Renart under another host name, for example behind a reverse proxy,
+set `RENART_ACCESS_TOKEN`.
+
 ## Treat workspaces as executable input
 
 Materializing a pipeline or running a notebook can execute SQL, Python, and

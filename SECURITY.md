@@ -24,6 +24,12 @@ random value (for example `openssl rand -hex 32`) and TLS, either
 all traffic cross the network unencrypted. The token is one shared secret, not
 user accounts or roles: anyone who holds it can edit files and run code.
 
+Without an access token, the server answers only requests addressed to
+`localhost`, a name under `.localhost`, or an IP address, so a website cannot
+reach it by pointing its own domain at `127.0.0.1` (DNS rebinding). To serve
+Renart under another host name, for example behind a reverse proxy, set
+`RENART_ACCESS_TOKEN`.
+
 Treat workspaces, pipeline code, dependencies, connection definitions, and
 notebooks as executable input. Review unknown repositories before opening or
 running them, and use least-privilege warehouse credentials.
