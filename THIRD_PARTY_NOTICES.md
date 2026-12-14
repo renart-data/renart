@@ -108,8 +108,8 @@ CI verifies that the checked-in inventory is current.
 | github.com/go-faster/jx | v1.2.0 | [license](third_party/licenses/3247931083f058b00760a3c32a9ca0962c05e4d562ad2ffcc1753451fa8d4486.txt) |
 | github.com/go-faster/yaml | v0.4.6 | [license](third_party/licenses/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt), [license](third_party/licenses/c68096e19e91a47dacc81ff5fb1c64732b3cec55fdf70865da69f9b01cf1945c.txt), [license](third_party/licenses/d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b.txt) |
 | github.com/go-git/gcfg | v1.5.1-0.20230307220236-3a3c6141e376 | [license](third_party/licenses/050855d9ceedf916a9e9f30d20c6f61a484448d2c2ed5810934bc8aef43861b4.txt) |
-| github.com/go-git/go-billy/v5 | v5.9.0 | [license](third_party/licenses/4d324e3ccdba05b20e3ed1b9547f70f10da14e095ea2af32a895e8858b28a396.txt) |
-| github.com/go-git/go-git/v5 | v5.19.2 | [license](third_party/licenses/fecc274e9b67f7e128c7d2ba1ad68fcf23b18fe0448d3c3671e943763502d504.txt) |
+| github.com/go-git/go-billy/v5 | v5.9.2 | [license](third_party/licenses/4d324e3ccdba05b20e3ed1b9547f70f10da14e095ea2af32a895e8858b28a396.txt) |
+| github.com/go-git/go-git/v5 | v5.19.3 | [license](third_party/licenses/fecc274e9b67f7e128c7d2ba1ad68fcf23b18fe0448d3c3671e943763502d504.txt) |
 | github.com/go-jose/go-jose/v4 | v4.1.9 | [license](third_party/licenses/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt) |
 | github.com/go-logr/logr | v1.4.4 | [license](third_party/licenses/b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1.txt) |
 | github.com/go-logr/stdr | v1.2.2 | [license](third_party/licenses/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt) |
@@ -139,8 +139,8 @@ CI verifies that the checked-in inventory is current.
 | github.com/invopop/jsonschema | v0.13.0 | [license](third_party/licenses/ed76298aa9c218e9010aa186c1107ceb6c7618db50ae0222b9a1b4196101a411.txt) |
 | github.com/jackc/pgpassfile | v1.0.0 | [license](third_party/licenses/adb1663fda031df8f4344aa68f299fd87d80353e31339406742ded21dae65702.txt) |
 | github.com/jackc/pgservicefile | v0.0.0-20240606120523-5a60cdf6a761 | [license](third_party/licenses/fc505773403fe869ed64cc2235cdd13988a427bb7e3a7e7004a3f4b27420f8fc.txt) |
-| github.com/jackc/pgx/v5 | v5.10.0 | [license](third_party/licenses/467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507.txt) |
-| github.com/jackc/puddle/v2 | v2.2.2 | [license](third_party/licenses/2d50e98a4900b4d6457a38d39c1432fdc156fc2f7b365f2e33ec9344acbb0057.txt) |
+| github.com/jackc/pgx/v5 | v5.11.0 | [license](third_party/licenses/467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507.txt) |
+| github.com/jackc/puddle/v2 | v2.2.3 | [license](third_party/licenses/2d50e98a4900b4d6457a38d39c1432fdc156fc2f7b365f2e33ec9344acbb0057.txt) |
 | github.com/jbenet/go-context | v0.0.0-20150711004518-d14ea06fba99 | [license](third_party/licenses/2537fe8521436047428c527abe7ecc9d5b5ec14af85bd8bd7ed29cfb8075146d.txt) |
 | github.com/jcmturner/aescts/v2 | v2.0.0 | [license](third_party/licenses/b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1.txt) |
 | github.com/jcmturner/dnsutils/v2 | v2.0.0 | [license](third_party/licenses/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt) |
@@ -166,7 +166,7 @@ CI verifies that the checked-in inventory is current.
 | github.com/mfridman/interpolate | v0.0.2 | [license](third_party/licenses/21408182c12c98d402fa38a8b678560dc63fd6bada5a0017722883e4b79e6620.txt) |
 | github.com/microsoft/go-mssqldb | v1.10.0 | [license](third_party/licenses/7d0793489653bfe020de7ea32047bad266f5e2e204ba12025d5300f39555addc.txt) |
 | github.com/Microsoft/go-winio | v0.6.2 | [license](third_party/licenses/9b45236978bb5cd5de992021769e1eeaa79f0116d3b02cf8ba065a1ed603d5fa.txt) |
-| github.com/modelcontextprotocol/go-sdk | v1.6.1 | [license](third_party/licenses/63fdc8779c4dbc95833261e3ed41761b80831cf64cb50e8a4aa4bf812703abcc.txt), [license](third_party/licenses/af679003d933f045393a6a029f43da113f9ae364eac651d9ae268392985580f5.txt) |
+| github.com/modelcontextprotocol/go-sdk | v1.8.0 | [license](third_party/licenses/63fdc8779c4dbc95833261e3ed41761b80831cf64cb50e8a4aa4bf812703abcc.txt), [license](third_party/licenses/af679003d933f045393a6a029f43da113f9ae364eac651d9ae268392985580f5.txt) |
 | github.com/modern-go/concurrent | v0.0.0-20180306012644-bacd9c7ef1dd | [license](third_party/licenses/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt) |
 | github.com/modern-go/reflect2 | v1.0.2 | [license](third_party/licenses/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt) |
 | github.com/montanaflynn/stats | v0.7.1 | [license](third_party/licenses/343e5aa281da8fa9a32e0163c5bcefbfb6381a1cc7a85820354b15f4b2fbce4c.txt) |
@@ -177,7 +177,7 @@ CI verifies that the checked-in inventory is current.
 | github.com/pelletier/go-toml/v2 | v2.4.3 | [license](third_party/licenses/26844e4b53c5adec04e557fd7dfef281cc0205a7d355626b1c68b778b99e9e7b.txt) |
 | github.com/pierrec/lz4 | v2.6.1+incompatible | [license](third_party/licenses/fdb37e402bf5ba42e38d2e85f85517645f569962b8ae393eeb8649c73d46a780.txt) |
 | github.com/pierrec/lz4/v4 | v4.1.27 | [license](third_party/licenses/fdb37e402bf5ba42e38d2e85f85517645f569962b8ae393eeb8649c73d46a780.txt) |
-| github.com/pjbgf/sha1cd | v0.6.0 | [license](third_party/licenses/c75aacd1e1f49bc504e3f00e7cfa58cb55d3bc7ff3d3c23f38e485da1906e0ad.txt) |
+| github.com/pjbgf/sha1cd | v0.7.0 | [license](third_party/licenses/c75aacd1e1f49bc504e3f00e7cfa58cb55d3bc7ff3d3c23f38e485da1906e0ad.txt) |
 | github.com/pkg/browser | v0.0.0-20240102092130-5ac0b6a4141c | [license](third_party/licenses/4801bb0c5d70b980b3e1f63d1d2df8d84fec22548e3d73f03a68df1fb808791f.txt) |
 | github.com/pkg/errors | v0.9.1 | [license](third_party/licenses/8d427fd87bc9579ea368fde3d49f9ca22eac857f91a9dec7e3004bdfab7dee86.txt) |
 | github.com/pressly/goose/v3 | v3.27.2 | [license](third_party/licenses/f23985556a879c0e68bb4e136ee4b88a550d26fa33db77a65d76b721c93093ef.txt) |
@@ -186,11 +186,11 @@ CI verifies that the checked-in inventory is current.
 | github.com/ProtonMail/gopenpgp/v3 | v3.3.0 | [license](third_party/licenses/503bdcb689e2033376caa35eb66f170920221e96706da77be941804bc4f36422.txt) |
 | github.com/remyoudompheng/bigfft | v0.0.0-20230129092748-24d4a6f8daec | [license](third_party/licenses/dd26a7abddd02e2d0aba97805b31f248ef7835d9e10da289b22e3b8ab78b324d.txt) |
 | github.com/renart-data/golyglot | v0.1.0-alpha.15 | [license](third_party/licenses/3a611f35963a65b984b2ea4e7b53c697cd47dea0628bd8189e8bfa5b4f9cedef.txt) |
-| github.com/riverqueue/river | v0.47.0 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
-| github.com/riverqueue/river/riverdriver | v0.47.0 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
-| github.com/riverqueue/river/riverdriver/riversqlite | v0.47.0 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
-| github.com/riverqueue/river/rivershared | v0.47.0 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
-| github.com/riverqueue/river/rivertype | v0.47.0 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
+| github.com/riverqueue/river | v0.51.2 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
+| github.com/riverqueue/river/riverdriver | v0.51.2 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
+| github.com/riverqueue/river/riverdriver/riversqlite | v0.51.2 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
+| github.com/riverqueue/river/rivershared | v0.51.2 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
+| github.com/riverqueue/river/rivertype | v0.51.2 | [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
 | github.com/robfig/cron/v3 | v3.0.1 | [license](third_party/licenses/8f650581478707182f3306d9a86676d4e03e2d4edc868344378cf4d6fe6c927a.txt) |
 | github.com/rs/zerolog | v1.28.0 | [license](third_party/licenses/1b8f6b05dd66f6eec835515706886cb01bf00358cb9312301ed6ad23d6b2d008.txt) |
 | github.com/rudderlabs/analytics-go/v4 | v4.2.1 | [license](third_party/licenses/196aa08cdc2af593026238a8dec52f49b0ccc65e26ecffee7a206556cb72c827.txt) |
@@ -212,7 +212,7 @@ CI verifies that the checked-in inventory is current.
 | github.com/spiffe/go-spiffe/v2 | v2.7.0 | [license](third_party/licenses/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt) |
 | github.com/stoewer/go-strcase | v1.3.1 | [license](third_party/licenses/73524a55beda60fc1a5fcdb2a790652154a6d1e6a090e15f61c92e7dd9360438.txt) |
 | github.com/tetratelabs/wazero | v1.12.0 | [license](third_party/licenses/c46f033d017a5af71a1de0105ec56c41bd47f81a0bbdf779fffe316336dc7c1f.txt), [license](third_party/licenses/e6f0c5c151a3ff1eba8f5930a31ec084ca6d7adda43c8675ab81f7d36af50b4f.txt) |
-| github.com/tidwall/gjson | v1.19.0 | [license](third_party/licenses/be83ad53208d03a9fe08c7fac231cabf79422989ef5706bff217bd35104ebf07.txt) |
+| github.com/tidwall/gjson | v1.20.0 | [license](third_party/licenses/be83ad53208d03a9fe08c7fac231cabf79422989ef5706bff217bd35104ebf07.txt) |
 | github.com/tidwall/match | v1.2.0 | [license](third_party/licenses/be83ad53208d03a9fe08c7fac231cabf79422989ef5706bff217bd35104ebf07.txt) |
 | github.com/tidwall/pretty | v1.2.1 | [license](third_party/licenses/0ca70311227fe097c662dece3f359e3317fa7f9d41f8d29eb45fc5135e216139.txt) |
 | github.com/tidwall/sjson | v1.2.5 | [license](third_party/licenses/be83ad53208d03a9fe08c7fac231cabf79422989ef5706bff217bd35104ebf07.txt) |
@@ -255,15 +255,15 @@ CI verifies that the checked-in inventory is current.
 | go.uber.org/multierr | v1.11.0 | [license](third_party/licenses/dcdabe03bef2382a130640d1c3a4cd5ec42aba1035095c38272fde694eb72405.txt) |
 | go.uber.org/zap | v1.28.0 | [license](third_party/licenses/c2b97b3281be272711909076c8402499b4b5a3216196af47a25b1d3674d86152.txt) |
 | go.yaml.in/yaml/v3 | v3.0.5 | [license](third_party/licenses/d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b.txt), [license](third_party/licenses/f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00.txt) |
-| golang.org/x/crypto | v0.57.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
+| golang.org/x/crypto | v0.60.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
 | golang.org/x/exp | v0.0.0-20260410095643-746e56fc9e2f | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
-| golang.org/x/mod | v0.41.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
-| golang.org/x/net | v0.60.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
+| golang.org/x/mod | v0.42.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
+| golang.org/x/net | v0.64.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
 | golang.org/x/oauth2 | v0.36.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
-| golang.org/x/sync | v0.23.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
-| golang.org/x/sys | v0.48.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
-| golang.org/x/term | v0.46.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
-| golang.org/x/text | v0.42.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
+| golang.org/x/sync | v0.25.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
+| golang.org/x/sys | v0.50.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
+| golang.org/x/term | v0.48.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
+| golang.org/x/text | v0.44.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
 | golang.org/x/time | v0.15.0 | [license](third_party/licenses/911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad.txt) |
 | golang.org/x/xerrors | v0.0.0-20240903120638-7835f813f4da | [license](third_party/licenses/f9a2df4fb1d45cef691b8bc2e35776f8bee5af5b3696d48d4547635d7858bf91.txt) |
 | google.golang.org/api | v0.273.1 | [license](third_party/licenses/110244b02140866ee37d17fa7449436a377ec3b85a481fbb208f4c87964382de.txt) |
@@ -289,70 +289,68 @@ CI verifies that the checked-in inventory is current.
 | @base-ui/utils | 0.5.0 | MIT | [license](third_party/licenses/07fc1b39d69d14bc7d40482a628f47226258eb01265db68ae684944b916beb2a.txt) |
 | @floating-ui/core | 1.7.5, 1.8.0 | MIT | [license](third_party/licenses/0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce.txt) |
 | @floating-ui/dom | 1.7.6, 1.8.0 | MIT | [license](third_party/licenses/0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce.txt) |
-| @floating-ui/react-dom | 2.1.8, 2.1.9 | MIT | [license](third_party/licenses/0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce.txt) |
+| @floating-ui/react-dom | 2.1.9 | MIT | [license](third_party/licenses/0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce.txt) |
 | @floating-ui/utils | 0.2.11, 0.2.12 | MIT | [license](third_party/licenses/0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce.txt) |
 | @monaco-editor/loader | 1.7.0 | MIT | [license](third_party/licenses/4798fdbac1cbcc37a0261bf164271dfd742eb79dbc13d9e33ad1f2b234c33cc3.txt) |
 | @monaco-editor/react | 4.7.0 | MIT | [license](third_party/licenses/da0f19a87a0a014e0f6e1de99bff8073771b5b6204d8b2671d2648ab8b32cf01.txt) |
-| @radix-ui/number | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
 | @radix-ui/primitive | 1.1.5 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-accessible-icon | 1.1.11 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-accordion | 1.2.16 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-alert-dialog | 1.1.19 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-arrow | 1.1.11 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-aspect-ratio | 1.1.11 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-avatar | 1.2.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-checkbox | 1.3.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-collapsible | 1.1.16 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-collection | 1.1.12 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-compose-refs | 1.1.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-context | 1.2.0 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-context-menu | 2.3.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-dialog | 1.1.19 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-direction | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-dismissable-layer | 1.1.15 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-dropdown-menu | 2.1.20 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-focus-guards | 1.1.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-focus-scope | 1.1.12 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-form | 0.1.12 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-hover-card | 1.1.19 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-id | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-label | 2.1.11 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-menu | 2.1.20 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-menubar | 1.1.20 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-navigation-menu | 1.2.18 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-one-time-password-field | 0.1.12 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-password-toggle-field | 0.1.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-popover | 1.1.19 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-popper | 1.3.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-portal | 1.1.13 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-presence | 1.1.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-primitive | 2.1.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-progress | 1.1.12 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-radio-group | 1.4.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-roving-focus | 1.1.15 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-scroll-area | 1.2.14 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-select | 2.3.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-separator | 1.1.11 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-slider | 1.4.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-slot | 1.3.0 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-switch | 1.3.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-tabs | 1.1.17 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-toast | 1.2.19 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-toggle | 1.1.14 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-toggle-group | 1.1.15 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-toolbar | 1.1.15 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-tooltip | 1.2.12 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-callback-ref | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-controllable-state | 1.2.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-effect-event | 0.0.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-escape-keydown | 1.1.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-is-hydrated | 0.1.1 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-layout-effect | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-previous | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-rect | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-use-size | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/react-visually-hidden | 1.2.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
-| @radix-ui/rect | 1.1.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-accessible-icon | 1.2.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-accordion | 1.3.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-alert-dialog | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-arrow | 1.1.20 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-aspect-ratio | 1.2.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-avatar | 1.3.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-checkbox | 1.4.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-collapsible | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-collection | 1.2.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-compose-refs | 1.1.3, 1.1.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-context | 1.2.0, 1.3.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-context-menu | 2.4.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-dialog | 1.1.19, 1.3.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-direction | 1.2.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-dismissable-layer | 1.1.15, 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-dropdown-menu | 2.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-focus-guards | 1.1.4, 1.2.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-focus-scope | 1.1.12, 1.3.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-form | 0.3.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-hover-card | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-id | 1.1.2, 1.1.6 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-label | 2.1.20 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-menu | 2.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-menubar | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-navigation-menu | 1.4.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-one-time-password-field | 0.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-password-toggle-field | 0.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-popover | 1.3.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-popper | 1.4.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-portal | 1.1.13, 1.2.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-presence | 1.1.7, 1.1.13 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-primitive | 2.1.7, 2.2.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-progress | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-radio-group | 1.5.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-roving-focus | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-scroll-area | 1.4.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-select | 2.4.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-separator | 1.2.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-slider | 1.6.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-slot | 1.3.0, 1.5.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-switch | 1.4.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-tabs | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-toast | 1.3.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-toggle | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-toggle-group | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-toolbar | 1.2.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-tooltip | 1.4.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-callback-ref | 1.1.2, 1.1.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-controllable-state | 1.2.3, 1.3.3 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-effect-event | 0.0.3, 0.0.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-escape-keydown | 1.1.8 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-is-hydrated | 0.1.5 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-layout-effect | 1.1.2, 1.1.6 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-previous | 1.1.6 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-use-size | 1.1.7 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/react-visually-hidden | 1.2.16 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| @radix-ui/utils | 0.0.5 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
 | @reactflow/background | 11.3.14 | MIT | [license](third_party/licenses/9f495bcaa7577b0aa3853402d6d7748987c754d3af9170a5bab1f325a90fc1ae.txt) |
 | @reactflow/controls | 11.2.14 | MIT | [license](third_party/licenses/9f495bcaa7577b0aa3853402d6d7748987c754d3af9170a5bab1f325a90fc1ae.txt) |
 | @reactflow/core | 11.11.4 | MIT | [license](third_party/licenses/9f495bcaa7577b0aa3853402d6d7748987c754d3af9170a5bab1f325a90fc1ae.txt) |
@@ -480,7 +478,7 @@ CI verifies that the checked-in inventory is current.
 | dequal | 2.0.3 | MIT | [license](third_party/licenses/306fa513e39b23a6e8747520de761809d206b99800ef41907b530226574c59ae.txt) |
 | detect-node-es | 1.1.0 | MIT | [license](third_party/licenses/54b32293ea560d22cd9b62af9b2cda1a030d910a48c6601d227c5ff2338d95f8.txt) |
 | devlop | 1.1.0 | MIT | [license](third_party/licenses/6f296a5eccc1dc96714bb94ebaa9cac25b0a1467d74cc5263ac4d0646ab01f62.txt) |
-| dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) | [license](third_party/licenses/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt), [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
+| dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) | [license](third_party/licenses/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt), [license](third_party/licenses/1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5.txt) |
 | entities | 2.2.0 | BSD-2-Clause | [license](third_party/licenses/cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164.txt) |
 | es-toolkit | 1.49.0 | MIT | [license](third_party/licenses/51f3674294d988d89dbebd31273baaeb3c697a15482d9699b14d1fded2e132a7.txt) |
 | estree-util-is-identifier-name | 3.0.0 | MIT | [license](third_party/licenses/536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61.txt) |
@@ -500,7 +498,7 @@ CI verifies that the checked-in inventory is current.
 | is-hexadecimal | 2.0.1 | MIT | [license](third_party/licenses/ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d.txt) |
 | is-plain-obj | 4.1.0 | MIT | [license](third_party/licenses/5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3.txt) |
 | isbot | 5.2.2 | Unlicense | [license](third_party/licenses/472f8bb212250d2b07f2484f2bee03d65eec36a52902b80244e2e52f1990b090.txt) |
-| jotai | 3.0.0 | MIT | [license](third_party/licenses/0530d5d58026f4bb73367d195946f6a516a648ea62dd8b84763318f64d3cb3e2.txt) |
+| jotai | 3.1.0 | MIT | [license](third_party/licenses/0530d5d58026f4bb73367d195946f6a516a648ea62dd8b84763318f64d3cb3e2.txt) |
 | js-tokens | 4.0.0 | MIT | [license](third_party/licenses/2213d91c606205c71eb051a199478cdc2adde945893404d7f1421436dd6d5cc1.txt) |
 | jsonc-parser | 3.3.1 | MIT | [license](third_party/licenses/d0e26984080b12c7830983ef4de2ec522e1aa94047f2753347953b278e9c66e0.txt) |
 | linkifyjs | 4.3.3 | MIT | [license](third_party/licenses/58e6f3677452cca096ce5328ebf7de37a1406bbeeb2f263c1b2ededc8c7d0228.txt) |
@@ -565,7 +563,7 @@ CI verifies that the checked-in inventory is current.
 | prosemirror-transform | 1.12.0 | MIT | [license](third_party/licenses/ef0b452ced6304db2ce78ca66de1fc7b97bab05bc1750c95df359ed3fe1d65c8.txt) |
 | prosemirror-view | 1.42.3 | MIT | [license](third_party/licenses/ef0b452ced6304db2ce78ca66de1fc7b97bab05bc1750c95df359ed3fe1d65c8.txt) |
 | proxy-disposable | 1.0.0 | MIT | [license](third_party/licenses/c7e2620a17241e03c13daf7799e6cce99f406b00fd571a680d8364fa4c61b888.txt) |
-| radix-ui | 1.6.2 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
+| radix-ui | 1.8.4 | MIT | [license](third_party/licenses/0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt) |
 | react | 19.3.0 | MIT | [license](third_party/licenses/da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt) |
 | react-dom | 19.3.0 | MIT | [license](third_party/licenses/da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt) |
 | react-draggable | 4.7.1 | MIT | [license](third_party/licenses/7c2fbf99ea0940afbd7dae0520e3d0ddf569a177806e3328dd56d03147c3c042.txt) |
