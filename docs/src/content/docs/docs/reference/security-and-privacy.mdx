@@ -32,6 +32,11 @@ from reaching it by pointing their own domain at `127.0.0.1` (DNS rebinding).
 To serve Renart under another host name, for example behind a reverse proxy,
 set `RENART_ACCESS_TOKEN`.
 
+Renart's file operations stay inside the workspace: a path
+that leads outside it through a symbolic link, or through a link that points
+nowhere, is refused. Copy files into the repository rather than linking them
+in from elsewhere.
+
 ## Treat workspaces as executable input
 
 Materializing a pipeline or running a notebook can execute SQL, Python, and

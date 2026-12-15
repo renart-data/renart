@@ -5,7 +5,9 @@ package workspacefs
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,7 +28,9 @@ func DecodePathID(value string) (string, error) {
 }
 
 // Join resolves a workspace-relative slash path without allowing it to escape
-// root.
+// root, by name or through a symbolic link: the path, or the deepest part of
+// it that exists, must resolve to a place inside root. A symbolic link that
+// leads nowhere is refused, since writing through it would create its target.
 func Join(root, relPath string) (string, error) {
 	clean := filepath.Clean(filepath.FromSlash(relPath))
 	if clean == "." || clean == "" {
@@ -35,7 +39,53 @@ func Join(root, relPath string) (string, error) {
 	if filepath.IsAbs(clean) || strings.HasPrefix(clean, "..") {
 		return "", fmt.Errorf("invalid path: %s", relPath)
 	}
-	return filepath.Join(root, clean), nil
+	joined := filepath.Join(root, clean)
+	if err := confined(root, joined); err != nil {
+		return "", fmt.Errorf("invalid path: %s: %w", relPath, err)
+	}
+	return joined, nil
+}
+
+// errOutside says a path leads out of the workspace through a symbolic link.
+var errOutside = errors.New("it leads outside the workspace through a symbolic link")
+
+// confined checks that path, below root, resolves inside root. A root that
+// doesn't exist yet has nothing to escape through.
+func confined(root, path string) error {
+	realRoot, err := filepath.EvalSymlinks(root)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	for at := path; ; {
+		real, err := filepath.EvalSymlinks(at)
+		if err == nil {
+			if !within(realRoot, real) {
+				return errOutside
+			}
+			return nil
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		if info, lerr := os.Lstat(at); lerr == nil && info.Mode()&fs.ModeSymlink != 0 {
+			return errors.New("it goes through a symbolic link that leads nowhere")
+		}
+		// Root exists, so walking up from below it ends there at the latest.
+		parent := filepath.Dir(at)
+		if parent == at {
+			return nil
+		}
+		at = parent
+	}
+}
+
+// within reports whether path is root or below it.
+func within(root, path string) bool {
+	rel, err := filepath.Rel(root, path)
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
 }
 
 // WriteFileAtomic writes content to a sibling temporary file, syncs it, and

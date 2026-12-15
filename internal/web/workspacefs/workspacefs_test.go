@@ -54,3 +54,41 @@ func TestWriteFileAtomicCreatesParentAndLeavesFinalMode(t *testing.T) {
 		t.Fatalf("mode = %o, want 640", info.Mode().Perm())
 	}
 }
+
+func TestJoinRefusesSymbolicLinksOutOfTheWorkspace(t *testing.T) {
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "secret.txt"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// The workspace root may itself be reached through a link, as /tmp is on macOS.
+	realRoot := t.TempDir()
+	root := filepath.Join(t.TempDir(), "workspace")
+	if err := os.Symlink(realRoot, root); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(realRoot, "pipelines", "orders"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	links := map[string]string{
+		"linked-dir":       outside,
+		"linked-file.sql":  filepath.Join(outside, "secret.txt"),
+		"dangling.sql":     filepath.Join(outside, "missing.sql"),
+		"pipelines/shared": "orders", // inside, relative
+	}
+	for name, target := range links {
+		if err := os.Symlink(target, filepath.Join(realRoot, filepath.FromSlash(name))); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for _, path := range []string{"linked-dir", "linked-dir/secret.txt", "linked-dir/new/file.sql", "linked-file.sql", "dangling.sql"} {
+		if joined, err := Join(root, path); err == nil {
+			t.Errorf("Join(%q) = %q without an error", path, joined)
+		}
+	}
+	for _, path := range []string{"pipelines/orders", "pipelines/shared/asset.sql", "pipelines/new/deep/asset.sql", "new.sql"} {
+		if _, err := Join(root, path); err != nil {
+			t.Errorf("Join(%q): %v", path, err)
+		}
+	}
+}
