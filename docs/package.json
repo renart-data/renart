@@ -13,16 +13,16 @@
     "audit": "pnpm audit --audit-level=low"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/starlight": "^0.42.6",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.3",
     "astro": "^7.4.7",
     "sharp": "^0.35.5",
     "starlight-theme-rapide": "^0.6.0",
     "vanilla-cookieconsent": "3.1.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "asciinema-player": "3.17.0",
+    "@astrojs/check": "^0.9.12",
+    "asciinema-player": "3.19.0",
     "hast-util-select": "^6.0.4",
     "hast-util-to-string": "^3.0.1",
     "rehype-parse": "^9.0.1",
@@ -31,10 +31,11 @@
     "remark-stringify": "^11.0.0",
     "typescript": "^6.0.3",
     "unified": "^11.0.5",
-    "unist-util-visit": "^5.1.0"
+    "unist-util-visit": "^5.2.0"
   },
   "pnpm": {
     "overrides": {
+      "css-what@7": "8.1.0",
       "fast-uri": "3.1.9",
       "js-yaml": "4.3.2",
       "nanoid": "3.3.18",

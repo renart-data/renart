@@ -61,8 +61,8 @@ Project-URL: Documentation, https://getrenart.com/docs/asset-types/python-assets
 Project-URL: Source, https://github.com/renart-data/renart
 License-Expression: Apache-2.0
 License-File: `+sdkLicenseFile+`
-Requires-Python: >=3.9
-Requires-Dist: pyarrow>=15.0.0
+Requires-Python: >=3.10
+Requires-Dist: pyarrow>=23.0.1
 Requires-Dist: pandas>=1.5
 Classifier: Development Status :: 3 - Alpha
 Classifier: Programming Language :: Python :: 3

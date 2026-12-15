@@ -151,6 +151,19 @@ func SameOriginGuardWithOptions(opts AccessOptions) func(http.Handler) http.Hand
 				return
 			}
 
+			if access == nil && !hostAllowed(r.Host) {
+				// Without access auth the only thing between a web page and
+				// this API is the browser's same-origin policy, which DNS
+				// rebinding defeats: a page on a name the attacker re-points
+				// at 127.0.0.1 is "same origin" with the server. Its requests
+				// still carry that name in Host, so refuse names that are
+				// not loopback. With access auth the cookie, scoped to the
+				// real host, already keeps such pages out.
+				webapi.WriteError(w, http.StatusForbidden, "host_rejected",
+					"request Host is not a loopback name or an IP address; set RENART_ACCESS_TOKEN to serve Renart under another host name")
+				return
+			}
+
 			if access != nil && !access.cookieValid(r) {
 				access.rejectUnauthenticated(w, r)
 				return
@@ -195,6 +208,31 @@ func originAllowed(r *http.Request, origin string) bool {
 		return false
 	}
 	return strings.EqualFold(parsed.Host, r.Host) || isLoopbackHost(parsed.Hostname())
+}
+
+// hostAllowed reports whether a Host header can be trusted without access
+// auth: localhost, a name under .localhost (browsers resolve those to
+// loopback themselves), or an IP literal. A page served from an IP literal
+// can only come from whatever listens there, so DNS rebinding cannot reach
+// it. An empty Host (HTTP/1.0) is not something a browser sends.
+func hostAllowed(host string) bool {
+	if host == "" {
+		return true
+	}
+	hostname := host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		hostname = h
+	}
+	hostname = strings.TrimSuffix(strings.TrimPrefix(hostname, "["), "]")
+	hostname = strings.TrimSuffix(hostname, ".")
+	if hostname == "" {
+		return false
+	}
+	lower := strings.ToLower(hostname)
+	if lower == "localhost" || strings.HasSuffix(lower, ".localhost") {
+		return true
+	}
+	return net.ParseIP(hostname) != nil
 }
 
 // requestSessionToken extracts a presented session token from the request:
