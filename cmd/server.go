@@ -794,6 +794,9 @@ func newWebServer(ctx context.Context, cfg serverConfig, logger *zap.Logger) (*w
 				WaitForPrerequisites: service.PipelinePlanWaitsForCrossPipelinePrerequisites(plan),
 			}, nil
 		},
+		ValidateResume: func(ctx context.Context, req webscheduler.RunResumeValidationRequest) error {
+			return server.validateResumeCompletedResults(ctx, req)
+		},
 		ValidateReexecution: func(ctx context.Context, req webscheduler.RunReexecutionValidationRequest) error {
 			environmentPolicy := policy.EnvironmentPolicy{}
 			if server.policyLoader != nil {
@@ -915,6 +918,7 @@ func newWebServer(ctx context.Context, cfg serverConfig, logger *zap.Logger) (*w
 				return req.OnUnit(webscheduler.PipelineRunUnitEvent{
 					Position: event.Position, Status: schedulerUnitStatusFromExecutionStatus(event.Status),
 					StartedAt: event.StartedAt, FinishedAt: event.FinishedAt, Error: event.Error,
+					Attempts: event.Attempts,
 				})
 			}
 			cleanupSnapshot, err := server.resolveRunSnapshot(ctx, &spec, req.Scheduled, onLog)
@@ -1090,6 +1094,7 @@ func pipelineRunSpecFromSchedulerRequest(req webscheduler.RunRequest) service.Pi
 			Contracts:      serviceExecutionContractsFromScheduler(req.ConfirmedPlan.ExecutionContracts),
 			Prerequisites:  prerequisites,
 			Units:          units,
+			ReusedUnits:    append([]int(nil), req.ReusedUnitPositions...),
 		}
 	}
 	return spec
@@ -1297,7 +1302,16 @@ func newSchedulerRunEventBridge(req webscheduler.RunRequest) *schedulerRunEventB
 	if req.ConfirmedPlan == nil {
 		return bridge
 	}
+	reused := make(map[int]struct{}, len(req.ReusedUnitPositions))
+	for _, position := range req.ReusedUnitPositions {
+		reused[position] = struct{}{}
+	}
 	for position, unit := range req.ConfirmedPlan.ExecutionUnits {
+		// A resumed run keeps some units from an earlier run. Only the units it
+		// runs open and close an asset's step.
+		if _, kept := reused[position]; kept {
+			continue
+		}
 		if _, exists := bridge.first[unit.AssetName]; !exists {
 			bridge.first[unit.AssetName] = position
 		}

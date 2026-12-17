@@ -267,6 +267,10 @@ export type PipelineRunUnit = PipelineRunPlanExecutionUnit & {
   started_at?: string;
   finished_at?: string;
   error?: string;
+  /** How many times the task ran, retries included. */
+  attempts?: number;
+  /** Set on a resumed run's units that were not run again; names the run whose result they keep. */
+  reused_from_run_id?: string;
 };
 
 export type PipelineRunReexecution = {
@@ -274,6 +278,21 @@ export type PipelineRunReexecution = {
   reason?: string;
   selection?: "all" | "needed" | "asset" | string;
   execution_units?: number;
+};
+
+/** The "Resume failed" action: continue a finished run from its first unfinished unit. */
+export type PipelineRunResume = {
+  /** Resuming makes sense for this run at all. */
+  applicable: boolean;
+  /** It can be done now; when false and applicable, `reason` says what changed. */
+  available: boolean;
+  reason?: string;
+  reused_units?: number;
+  run_units?: number;
+  /** Units to run that had already started; they run again from the beginning. */
+  interrupted_units?: number;
+  /** Assets of those units, so appends can be checked before resuming. */
+  interrupted_assets?: string[];
 };
 
 export type TriggerPipelineResponse = {
@@ -297,6 +316,7 @@ export type RunDetailResponse = {
   plan?: PipelineRunPlan | null;
   units?: PipelineRunUnit[];
   reexecution?: PipelineRunReexecution;
+  resume?: PipelineRunResume;
 };
 
 export type SourceControlChange = {

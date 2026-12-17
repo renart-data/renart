@@ -34,6 +34,9 @@ type HybridBruinExecutor struct {
 	validateProducerDeployment    func(context.Context, string, string) error
 	workspaceBudget               *executiongraph.Budget
 	directTaskGate                func(context.Context, bruinscheduler.TaskInstance) error
+	// directRetryDelay replaces the computed wait between attempts. Production
+	// leaves it nil.
+	directRetryDelay func(retryNumber int) time.Duration
 	// runRegistry tracks in-flight materializations across every run this
 	// executor performs, so the python run broker can wait on them.
 	runRegistry *runstate.Registry
@@ -119,6 +122,12 @@ func (e *HybridBruinExecutor) SetDirectTaskGate(
 	gate func(context.Context, bruinscheduler.TaskInstance) error,
 ) {
 	e.directTaskGate = gate
+}
+
+// SetDirectRetryDelay installs a test seam that replaces the wait between task
+// attempts. Production leaves it nil.
+func (e *HybridBruinExecutor) SetDirectRetryDelay(delay func(retryNumber int) time.Duration) {
+	e.directRetryDelay = delay
 }
 
 func (e *HybridBruinExecutor) SetExecutionLogSink(sink ExecutionLogSink) {

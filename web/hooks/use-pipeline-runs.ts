@@ -7,6 +7,7 @@ import {
   getRun,
   getRuns,
   reexecutePipelineRun,
+  resumePipelineRun,
   triggerPipelineRun,
   type TriggerPipelineRunInput,
 } from "@/lib/api-scheduler";
@@ -15,6 +16,7 @@ import type {
   PipelineRunLogLine,
   PipelineRunPlan,
   PipelineRunReexecution,
+  PipelineRunResume,
   PipelineRunStep,
   PipelineRunUnit,
 } from "@/lib/types";
@@ -33,6 +35,7 @@ export function usePipelineRuns({
   const [plan, setPlan] = useState<PipelineRunPlan | null>(null);
   const [units, setUnits] = useState<PipelineRunUnit[]>([]);
   const [reexecution, setReexecution] = useState<PipelineRunReexecution | null>(null);
+  const [resume, setResume] = useState<PipelineRunResume | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyPipeline, setBusyPipeline] = useState<string | null>(null);
   const [cancellingRunId, setCancellingRunId] = useState<string | null>(null);
@@ -109,6 +112,7 @@ export function usePipelineRuns({
             reason: "The original exact execution contract is unavailable.",
           },
         );
+        setResume(response.resume ?? null);
       }
     } catch (cause) {
       if (
@@ -145,6 +149,7 @@ export function usePipelineRuns({
             setPlan(null);
             setUnits([]);
             setReexecution(null);
+            setResume(null);
           }
         }
         return response;
@@ -159,6 +164,22 @@ export function usePipelineRuns({
     setBusyPipeline(run.pipeline_id);
     try {
       const response = await reexecutePipelineRun(run.id);
+      if (response.status === "ok") {
+        setRuns((current) => [
+          response.run,
+          ...current.filter((candidate) => candidate.id !== response.run.id),
+        ]);
+      }
+      return response;
+    } finally {
+      setBusyPipeline(null);
+    }
+  }, []);
+
+  const resumeRun = useCallback(async (run: PipelineRun) => {
+    setBusyPipeline(run.pipeline_id);
+    try {
+      const response = await resumePipelineRun(run.id);
       if (response.status === "ok") {
         setRuns((current) => [
           response.run,
@@ -202,6 +223,7 @@ export function usePipelineRuns({
       setPlan(null);
       setUnits([]);
       setReexecution(null);
+      setResume(null);
       setRunDetailError(null);
       return;
     }
@@ -211,6 +233,7 @@ export function usePipelineRuns({
     setPlan(null);
     setUnits([]);
     setReexecution(null);
+    setResume(null);
     void selectRun(selectedRunId);
   }, [selectedRunId, selectRun]);
 
@@ -281,6 +304,7 @@ export function usePipelineRuns({
     plan,
     units,
     reexecution,
+    resume,
     loading,
     runsError,
     runDetailError,
@@ -292,6 +316,7 @@ export function usePipelineRuns({
     selectRun,
     triggerPipeline,
     reexecuteRun,
+    resumeRun,
     cancelRun,
   };
 }

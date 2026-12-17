@@ -55,6 +55,7 @@ type Service struct {
 	declarations                           *ScheduleDeclarationStore
 	planScheduledRun                       func(context.Context, ScheduledRunPlanRequest) (ScheduledRunPlanResult, error)
 	validateReexecution                    func(context.Context, RunReexecutionValidationRequest) error
+	validateResume                         func(context.Context, RunResumeValidationRequest) error
 	snapshotOrdinal                        func(context.Context, string) (int64, error)
 	recoverRun                             func(context.Context, PipelineRun, []PipelineRunStep, []PipelineRunUnit) error
 	lock                                   *flock.Flock
@@ -117,6 +118,9 @@ type Options struct {
 	// ValidateReexecution fails closed unless the retained source, variables,
 	// selected configuration, and current policy still permit exact replay.
 	ValidateReexecution func(context.Context, RunReexecutionValidationRequest) error
+	// ValidateResume fails closed unless the destinations of the completed
+	// units a resume would keep still hold the results those units produced.
+	ValidateResume func(context.Context, RunResumeValidationRequest) error
 	// SnapshotOrdinal resolves presentation identity for an immutable version.
 	// A missing historical deployment never blocks run or schedule history.
 	SnapshotOrdinal func(context.Context, string) (int64, error)
@@ -433,6 +437,7 @@ func New(options Options) *Service {
 		declarations:                           options.ScheduleDeclarations,
 		planScheduledRun:                       options.PlanScheduledRun,
 		validateReexecution:                    options.ValidateReexecution,
+		validateResume:                         options.ValidateResume,
 		snapshotOrdinal:                        options.SnapshotOrdinal,
 		recoverRun:                             options.RecoverRun,
 		activeRunCancels:                       make(map[string]context.CancelFunc),
@@ -1733,6 +1738,22 @@ func (s *Service) FinishInlineRun(ctx context.Context, runID string, status RunS
 }
 
 func (s *Service) admitQueuedRun(ctx context.Context, client *river.Client[*sql.Tx], run PipelineRun, spec runSpecV1, plan *PipelineRunPlan) (PipelineRun, error) {
+	return s.admitQueuedRunKeepingUnits(ctx, client, run, spec, plan, nil, nil, "")
+}
+
+// admitQueuedRunKeepingUnits admits a run and, in the same transaction, marks
+// the given units as kept from an earlier run instead of queued. A non-empty
+// resumedFrom also claims that run's single resume.
+func (s *Service) admitQueuedRunKeepingUnits(
+	ctx context.Context,
+	client *river.Client[*sql.Tx],
+	run PipelineRun,
+	spec runSpecV1,
+	plan *PipelineRunPlan,
+	keptUnits []PipelineRunUnit,
+	keptFrom map[int]string,
+	resumedFrom string,
+) (PipelineRun, error) {
 	if err := spec.validate(); err != nil {
 		return PipelineRun{}, err
 	}
@@ -1755,6 +1776,12 @@ func (s *Service) admitQueuedRun(ctx context.Context, client *river.Client[*sql.
 		if err == nil && plan != nil {
 			err = s.store.insertRunPlan(ctx, tx, id, *plan)
 		}
+		if err == nil && len(keptUnits) > 0 {
+			err = s.store.markKeptRunUnits(ctx, tx, id, keptUnits, keptFrom)
+		}
+		if err == nil && resumedFrom != "" {
+			err = s.store.claimRunResume(ctx, tx, id, resumedFrom)
+		}
 		var inserted *rivertype.JobInsertResult
 		if err == nil {
 			inserted, err = client.InsertTx(ctx, tx, pipelineRunJobArgs{RunID: id}, pipelineRunInsertOpts())
@@ -1773,6 +1800,9 @@ func (s *Service) admitQueuedRun(ctx context.Context, client *river.Client[*sql.
 		}
 		if errors.Is(err, ErrPipelineRunActive) {
 			return PipelineRun{}, err
+		}
+		if isRunResumeClaimConstraint(err) {
+			return PipelineRun{}, &RunResumeUnavailableError{Reason: "the run was already resumed"}
 		}
 		if isActiveRunSlotConstraint(err) {
 			conflict, found, lookupErr := s.store.pipelineRunActiveError(ctx, run.PipelineID, runSlotKeys(run))
@@ -2250,6 +2280,8 @@ func (s *Service) execute(ctx context.Context, run PipelineRun, spec runSpecV1) 
 		req.ExpectedConfigurationDigest = spec.Expected.ConfigurationDigest
 	}
 	req.ConfirmedPlan = run.ConfirmedPlan
+	reusedPositions, reusedErr := s.keptUnitPositions(ctx, run)
+	req.ReusedUnitPositions = reusedPositions
 	req.OnContextResolved = func(resolved RunExecutionContext) error {
 		if err := s.store.SetRunExecutionContext(ctx, run.ID, resolved); err != nil {
 			return err
@@ -2292,11 +2324,18 @@ func (s *Service) execute(ctx context.Context, run PipelineRun, spec runSpecV1) 
 	if run.WinEnd != nil {
 		req.End = run.WinEnd.Format(time.RFC3339Nano)
 	}
-	result := s.runner(ctx, req, func(line string) {
-		logLine := LogLine{At: time.Now().UTC(), Line: line}
-		_ = s.store.AppendLog(ctx, run.ID, logLine)
-		s.publishRunEvent("run.log", map[string]any{"run_id": run.ID, "log": logLine})
-	})
+	var result RunResult
+	if reusedErr != nil {
+		// Without the kept-unit record the run could repeat finished work, so it
+		// fails before any asset code starts.
+		result = RunResult{Status: "error", Error: reusedErr.Error()}
+	} else {
+		result = s.runner(ctx, req, func(line string) {
+			logLine := LogLine{At: time.Now().UTC(), Line: line}
+			_ = s.store.AppendLog(ctx, run.ID, logLine)
+			s.publishRunEvent("run.log", map[string]any{"run_id": run.ID, "log": logLine})
+		})
+	}
 	status, runErr := statusFromResult(result)
 	finished := time.Now().UTC()
 	var watermark string

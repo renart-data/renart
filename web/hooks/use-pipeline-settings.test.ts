@@ -109,6 +109,19 @@ describe("pipeline settings state", () => {
     expect(validation.variables[2]?.name).toBe("Variable name is required.");
   });
 
+  it("accepts whole-number retries and keeps larger saved values editable", () => {
+    const validate = (retries: number) =>
+      validatePipelineSettings(pipelineConfigResponseToDraft(configResponse({ retries }))).retries;
+    const message = "Retries must be a whole number, zero or greater.";
+
+    expect(validate(0)).toBeUndefined();
+    expect(validate(10)).toBeUndefined();
+    expect(validate(15)).toBeUndefined();
+    expect(validate(-1)).toBe(message);
+    expect(validate(2.5)).toBe(message);
+    expect(validate(Number.NaN)).toBe(message);
+  });
+
   it("keeps only the failed dependency portion dirty after a partial save", async () => {
     let state = loadedState();
     state = pipelineSettingsReducer(state, {

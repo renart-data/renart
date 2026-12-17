@@ -108,6 +108,11 @@ type PipelineRunUnit struct {
 	StartedAt   *time.Time            `json:"started_at,omitempty"`
 	FinishedAt  *time.Time            `json:"finished_at,omitempty"`
 	Error       string                `json:"error,omitempty"`
+	// Attempts is how many times the task ran, retries included.
+	Attempts int `json:"attempts,omitempty"`
+	// ReusedFromRunID is set on a resumed run's units that were not run again.
+	// Their status is "skipped"; the result belongs to the named run.
+	ReusedFromRunID string `json:"reused_from_run_id,omitempty"`
 }
 
 type PipelineRunUnitEvent struct {
@@ -116,6 +121,7 @@ type PipelineRunUnitEvent struct {
 	StartedAt  *time.Time
 	FinishedAt *time.Time
 	Error      string
+	Attempts   int
 }
 
 type invalidRunPlanError struct {

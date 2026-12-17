@@ -14,6 +14,10 @@ type Node struct {
 	Connections  []string
 	Resources    []string
 	Exclusive    bool
+	// Satisfied marks work that an earlier run already completed. The node
+	// counts as succeeded for its dependents, never runs, never takes a budget
+	// slot, and produces no bypass event.
+	Satisfied bool
 }
 
 type BypassStatus string
@@ -83,13 +87,19 @@ func (r Runner) Run(ctx context.Context, nodes []Node, run func(context.Context,
 	connectionLimits := canonicalConnectionLimits(r.ConnectionLimits)
 
 	statuses := make([]nodeStatus, len(nodes))
+	remaining := len(nodes)
+	for position, node := range nodes {
+		if node.Satisfied {
+			statuses[position] = nodeSucceeded
+			remaining--
+		}
+	}
 	activeConnections := make(map[string]int)
 	activeResources := make(map[string]int)
 	active := 0
 	exclusiveActive := false
 	results := make(chan nodeResult, len(nodes))
 	reserved := make(map[int]reservations, len(nodes))
-	remaining := len(nodes)
 	var runErrors []error
 
 	for remaining > 0 {

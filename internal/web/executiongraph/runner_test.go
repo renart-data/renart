@@ -335,3 +335,78 @@ func assertNoInt(t *testing.T, values <-chan int) {
 	case <-time.After(30 * time.Millisecond):
 	}
 }
+
+func TestRunnerTreatsSatisfiedNodesAsCompletedDependencies(t *testing.T) {
+	t.Parallel()
+	nodes := []Node{
+		{Position: 0, Satisfied: true},
+		{Position: 1, Dependencies: []int{0}},
+		{Position: 2, Satisfied: true},
+		{Position: 3, Dependencies: []int{1, 2}},
+	}
+	var mu sync.Mutex
+	var ran []int
+	var bypassed []int
+	err := (Runner{
+		MaxActive: 2, Workspace: NewBudget(2),
+		OnBypass: func(event Bypass) error {
+			bypassed = append(bypassed, event.Node.Position)
+			return nil
+		},
+	}).Run(context.Background(), nodes, func(_ context.Context, node Node) error {
+		mu.Lock()
+		defer mu.Unlock()
+		ran = append(ran, node.Position)
+		return nil
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, []int{1, 3}, ran, "satisfied nodes never run, and their dependents still wait for the nodes that do")
+	assert.Empty(t, bypassed, "a satisfied node is not reported as skipped or cancelled")
+}
+
+func TestRunnerSkipsDependentsOfAFailedNodeButNotSatisfiedOnes(t *testing.T) {
+	t.Parallel()
+	nodes := []Node{
+		{Position: 0, Satisfied: true},
+		{Position: 1, Dependencies: []int{0}},
+		{Position: 2, Dependencies: []int{1}},
+		{Position: 3, Dependencies: []int{0}},
+	}
+	var bypassed []int
+	var ran []int
+	var mu sync.Mutex
+	err := (Runner{
+		MaxActive: 1, Workspace: NewBudget(1),
+		OnBypass: func(event Bypass) error {
+			bypassed = append(bypassed, event.Node.Position)
+			assert.Equal(t, BypassSkipped, event.Status)
+			return nil
+		},
+	}).Run(context.Background(), nodes, func(_ context.Context, node Node) error {
+		mu.Lock()
+		defer mu.Unlock()
+		ran = append(ran, node.Position)
+		if node.Position == 1 {
+			return errors.New("boom")
+		}
+		return nil
+	})
+
+	require.Error(t, err)
+	assert.ElementsMatch(t, []int{1, 3}, ran, "an independent node still runs after a failure")
+	assert.Equal(t, []int{2}, bypassed, "only the dependent of the failed node is skipped")
+}
+
+func TestRunnerCompletesWhenEveryNodeIsSatisfied(t *testing.T) {
+	t.Parallel()
+	nodes := []Node{{Position: 0, Satisfied: true}, {Position: 1, Dependencies: []int{0}, Satisfied: true}}
+	err := (Runner{MaxActive: 2, Workspace: NewBudget(2)}).Run(
+		context.Background(), nodes,
+		func(context.Context, Node) error {
+			t.Fatal("nothing should run")
+			return nil
+		},
+	)
+	require.NoError(t, err)
+}

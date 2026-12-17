@@ -926,6 +926,130 @@ test.describe("app scheduler pages live", () => {
     await expect(page).toHaveURL(new RegExp("/runs/exact-reexecution$"));
   });
 
+  test("resumes a failed run through the run-owned endpoint and shows kept units", async ({
+    liveApp,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
+    const failedRun = {
+      id: "resume-original",
+      pipeline_id: analyticsPipelineId,
+      pipeline: "analytics",
+      environment: "default",
+      trigger: "schedule",
+      status: "failed",
+      win_start: "2026-07-15T00:00:00Z",
+      win_end: "2026-07-16T00:00:00Z",
+      snapshot_version_id: "deployment-id",
+      snapshot_ordinal: 4,
+      execution_context_resolved: true,
+    };
+    const acceptedRun = { ...failedRun, id: "resume-child", trigger: "manual", status: "queued" };
+    await page.route("**/api/runs/resume-original", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "ok",
+          run: failedRun,
+          logs: [],
+          steps: [],
+          units: [],
+          reexecution: { mode: "exact", selection: "all", execution_units: 3 },
+          resume: {
+            applicable: true,
+            available: true,
+            reused_units: 2,
+            run_units: 1,
+            interrupted_units: 0,
+          },
+        }),
+      });
+    });
+    await page.route("**/api/runs/resume-original/resume", async (route) => {
+      await route.fulfill({
+        status: 202,
+        contentType: "application/json",
+        body: JSON.stringify({ status: "ok", run: acceptedRun }),
+      });
+    });
+    await page.route("**/api/runs/resume-child", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "ok",
+          run: acceptedRun,
+          logs: [],
+          steps: [],
+          units: [
+            {
+              position: 0,
+              status: "skipped",
+              reason: "reused",
+              attempts: 1,
+              reused_from_run_id: "resume-original",
+            },
+            { position: 1, status: "queued", reason: "planned", attempts: 0 },
+          ],
+          resume: { applicable: false, available: false },
+        }),
+      });
+    });
+
+    await page.goto(`${liveApp.baseURL}/runs/resume-original`);
+    await expect(page.getByTestId("resume-context")).toContainText(
+      "Resume failed keeps 2 completed units and runs 1",
+    );
+    const request = page.waitForRequest(
+      (candidate) =>
+        candidate.url().endsWith("/api/runs/resume-original/resume") &&
+        candidate.method() === "POST",
+    );
+    await page.getByTestId("resume-failed-run").click();
+    expect((await request).postDataJSON()).toEqual({});
+    await expect(page).toHaveURL(new RegExp("/runs/resume-child$"));
+    await expect(page.getByTestId("run-unit-kept-from")).toContainText("run resume-original");
+  });
+
+  test("explains why a failed run cannot be resumed", async ({ liveApp, page }) => {
+    await page.route("**/api/runs/resume-blocked", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "ok",
+          run: {
+            id: "resume-blocked",
+            pipeline_id: analyticsPipelineId,
+            pipeline: "analytics",
+            environment: "default",
+            trigger: "manual",
+            status: "failed",
+            snapshot_version_id: "deployment-id",
+            snapshot_ordinal: 4,
+            execution_context_resolved: true,
+          },
+          logs: [],
+          steps: [],
+          units: [],
+          reexecution: { mode: "exact", selection: "all", execution_units: 3 },
+          resume: {
+            applicable: true,
+            available: false,
+            reason: "The pipeline source changed after this run.",
+          },
+        }),
+      });
+    });
+
+    await page.goto(`${liveApp.baseURL}/runs/resume-blocked`);
+    await expect(page.getByTestId("resume-context")).toContainText(
+      "The pipeline source changed after this run.",
+    );
+    await expect(page.getByTestId("resume-failed-run")).toBeDisabled();
+  });
+
   test("omits unresolved legacy environment and window from a rerun", async ({ liveApp, page }) => {
     await page.setViewportSize({ width: 900, height: 800 });
     const unresolvedRun = {

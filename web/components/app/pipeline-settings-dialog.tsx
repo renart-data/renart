@@ -71,6 +71,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
+  maxPipelineRetries,
   usePipelineSettings,
   type PipelineConfigDraft,
   type PipelineSettingsValidation,
@@ -488,6 +489,7 @@ function PipelineSettingsSectionBody({
                 label="Retries"
                 value={draft.retries}
                 onChange={(value) => update("retries", value ?? 0)}
+                hint={`Repeats a failed asset when that is safe, up to ${maxPipelineRetries} times. Assets that may already have changed data are not repeated. An asset's own retries, or default retries in the pipeline file, take precedence.`}
                 min={0}
                 error={validation.retries}
               />
@@ -526,6 +528,7 @@ function PipelineSettingsSectionBody({
               label="Rerun cooldown (seconds)"
               value={draft.defaults.rerun_cooldown}
               onChange={(value) => update("defaults", { ...draft.defaults, rerun_cooldown: value })}
+              hint="Wait before each retry. When empty, retries back off from 5 seconds up to 1 minute."
               min={0}
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -352,7 +352,7 @@ func (s *PipelineService) UpdateConfig(ctx context.Context, pipelineID string, r
 	parsed.Concurrency = max(req.Concurrency, 1)
 	parsed.MaxActiveSteps = normalizeOptionalInt(req.MaxActiveSteps)
 	parsed.Notifications = buildNotifications(req.NotificationsSlack, req.NotificationsTeams)
-	defaultValues, err := buildDefaultValues(req.Defaults)
+	defaultValues, err := buildDefaultValues(req.Defaults, parsed.DefaultValues)
 	if err != nil {
 		return "", nil, err
 	}
@@ -882,11 +882,20 @@ func boolToDefaultTrue(value bool) pipeline.DefaultTrueBool {
 	return pipeline.DefaultTrueBool{Value: &copyValue}
 }
 
-func buildDefaultValues(input webmodel.PipelineConfigDefaults) (*pipeline.DefaultValues, error) {
-	var values *pipeline.DefaultValues
-	if input.RerunCooldown != nil {
-		values = &pipeline.DefaultValues{RerunCooldown: normalizeOptionalInt(input.RerunCooldown)}
+// buildDefaultValues applies the settings form to the pipeline's `default:`
+// block. It starts from the saved block so keys the form does not manage, such
+// as `retries`, `type` or `connection`, survive a save instead of being
+// silently deleted from the user's pipeline.yml.
+func buildDefaultValues(
+	input webmodel.PipelineConfigDefaults,
+	existing *pipeline.DefaultValues,
+) (*pipeline.DefaultValues, error) {
+	values := &pipeline.DefaultValues{}
+	if existing != nil {
+		retained := *existing
+		values = &retained
 	}
+	values.RerunCooldown = normalizeOptionalInt(input.RerunCooldown)
 
 	intervals := pipeline.IntervalModifiers{}
 	start, ok, err := parseTimeModifierString(input.StartOffsetRaw)
@@ -895,9 +904,6 @@ func buildDefaultValues(input webmodel.PipelineConfigDefaults) (*pipeline.Defaul
 	}
 	if ok {
 		intervals.Start = start
-		if values == nil {
-			values = &pipeline.DefaultValues{}
-		}
 	}
 	end, ok, err := parseTimeModifierString(input.EndOffsetRaw)
 	if err != nil {
@@ -905,18 +911,26 @@ func buildDefaultValues(input webmodel.PipelineConfigDefaults) (*pipeline.Defaul
 	}
 	if ok {
 		intervals.End = end
-		if values == nil {
-			values = &pipeline.DefaultValues{}
-		}
 	}
-	if values != nil {
-		values.IntervalModifiers = intervals
-	}
+	values.IntervalModifiers = intervals
 
-	if values == nil {
+	if defaultValuesAreEmpty(values) {
 		return nil, nil
 	}
 	return values, nil
+}
+
+// defaultValuesAreEmpty reports whether a `default:` block would carry no
+// authored key. A parsed block holds empty (non-nil) maps and slices, so a
+// field-by-field comparison with the zero value is not enough; comparing what
+// each would write is.
+func defaultValuesAreEmpty(values *pipeline.DefaultValues) bool {
+	current, err := yaml.Marshal(values)
+	if err != nil {
+		return false
+	}
+	empty, err := yaml.Marshal(&pipeline.DefaultValues{})
+	return err == nil && string(current) == string(empty)
 }
 
 func buildVariables(input []webmodel.PipelineConfigVariable) (pipeline.Variables, error) {
