@@ -177,6 +177,11 @@ export type PipelineSettingsValidation = {
   variables: Record<number, { name?: string; type?: string }>;
 };
 
+// Mirrors directRetryMaxRetries in the Go executor. Larger saved values are not
+// rejected, so an existing pipeline can still save its other settings; the
+// executor treats them as this maximum.
+export const maxPipelineRetries = 10;
+
 const variableTypes = new Set(["string", "integer", "number", "boolean", "array", "object"]);
 
 export function validatePipelineSettings(
@@ -186,8 +191,8 @@ export function validatePipelineSettings(
   if (!draft) return validation;
 
   if (!draft.name.trim()) validation.pipelineName = "Pipeline name is required.";
-  if (!Number.isFinite(draft.retries) || draft.retries < 0) {
-    validation.retries = "Retries must be zero or greater.";
+  if (!Number.isInteger(draft.retries) || draft.retries < 0) {
+    validation.retries = "Retries must be a whole number, zero or greater.";
   }
   if (!Number.isFinite(draft.concurrency) || draft.concurrency < 0) {
     validation.concurrency = "Overlapping runs must be zero or greater.";

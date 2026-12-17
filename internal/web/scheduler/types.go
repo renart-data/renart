@@ -543,6 +543,9 @@ type RunRequest struct {
 	// OnTargetsResolved persists the value-only execution target snapshot after
 	// effective configuration is selected and before the first task starts.
 	OnTargetsResolved func(ExecutionTargetSnapshot) error
+	// ReusedUnitPositions are the confirmed-plan units a resumed run keeps from
+	// an earlier run. The executor treats them as completed and never runs them.
+	ReusedUnitPositions []int
 	// OnExecutionUnitsResolved persists a full-pipeline unit selection that
 	// could only be derived after parsing the selected source. It must complete
 	// before the first unit can transition to running.

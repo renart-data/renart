@@ -573,6 +573,11 @@ func (e *HybridBruinExecutor) runAPIAsset(ctx context.Context, pl *pipeline.Pipe
 		return writer.buffer.Bytes(), err
 	}
 	defer lease.Release()
+	// Everything before this point only reads the API. From here the load may
+	// change the destination, so a retry policy must not repeat an append.
+	if err := reportTargetWriteStarting(ctx, asset.Name); err != nil {
+		return writer.buffer.Bytes(), err
+	}
 	if err := runStreamingCommand(ctx, cmd, writer); err != nil {
 		return writer.buffer.Bytes(), err
 	}

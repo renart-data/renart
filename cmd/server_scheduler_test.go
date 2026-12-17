@@ -72,3 +72,54 @@ func TestPersistSchedulerResolvedExecutionUnitsPreservesRuntimePlan(t *testing.T
 	units[1].Position = 4
 	require.ErrorContains(t, persistSchedulerResolvedExecutionUnits(req, units), "has position 4")
 }
+
+func resumedRunRequest(t *testing.T) (webscheduler.RunRequest, *[]webscheduler.RunStepEvent) {
+	t.Helper()
+	var steps []webscheduler.RunStepEvent
+	plan := &webscheduler.PipelineRunPlan{
+		Version:   webscheduler.PipelineRunPlanVersionV3,
+		Selection: webscheduler.PipelineRunPlanSelection{Mode: service.PipelinePlanSelectionNeeded},
+		ExecutionUnits: []webscheduler.PipelineRunExecutionUnit{
+			{AssetID: "pipeline:orders", AssetName: "analytics.orders"},
+			{AssetID: "pipeline:orders", AssetName: "analytics.orders", DependencyPositions: []int{0}},
+			{AssetID: "pipeline:orders", AssetName: "analytics.orders", DependencyPositions: []int{1}},
+		},
+	}
+	return webscheduler.RunRequest{
+		RunID: "resumed", ConfirmedPlan: plan,
+		// Units 0 and 1 were completed by the original run.
+		ReusedUnitPositions: []int{0, 1},
+		OnStep: func(event webscheduler.RunStepEvent) error {
+			steps = append(steps, event)
+			return nil
+		},
+	}, &steps
+}
+
+func TestPipelineRunSpecFromSchedulerRequestCarriesReusedUnits(t *testing.T) {
+	req, _ := resumedRunRequest(t)
+
+	spec := pipelineRunSpecFromSchedulerRequest(req)
+
+	require.NotNil(t, spec.Plan)
+	assert.Equal(t, []int{0, 1}, spec.Plan.ReusedUnits)
+}
+
+func TestSchedulerRunEventBridgeOpensAndClosesAnAssetStepAroundTheUnitsItRuns(t *testing.T) {
+	req, steps := resumedRunRequest(t)
+	bridge := newSchedulerRunEventBridge(req)
+
+	// Only unit 2 runs. It is the first and the last unit of this run for the
+	// asset, so it must both open and close the step even though earlier units
+	// of the same asset belong to the original run.
+	require.NoError(t, bridge.Handle(service.ExecutionAssetEvent{
+		Asset: "analytics.orders", Status: "running", UnitPosition: 2, HasUnitPosition: true,
+	}))
+	require.NoError(t, bridge.Handle(service.ExecutionAssetEvent{
+		Asset: "analytics.orders", Status: "success", UnitPosition: 2, HasUnitPosition: true,
+	}))
+
+	require.Len(t, *steps, 2)
+	assert.Equal(t, webscheduler.RunStatusRunning, (*steps)[0].Status)
+	assert.Equal(t, webscheduler.RunStatusSuccess, (*steps)[1].Status)
+}

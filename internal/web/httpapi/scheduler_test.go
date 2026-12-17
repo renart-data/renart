@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -30,6 +31,11 @@ type schedulerHandlerStub struct {
 	runUnits          []scheduler.PipelineRunUnit
 	runReexecution    scheduler.PipelineRunReexecution
 	reexecuteCalls    int
+	resume            scheduler.PipelineRunResume
+	resumeCalls       int
+	resumeRunID       string
+	resumeErr         error
+	resumeLookupErr   error
 	reexecuteRunID    string
 	reexecuteErr      error
 	cancelCalls       int
@@ -80,6 +86,22 @@ func (s *schedulerHandlerStub) ListRunUnits(context.Context, string) ([]schedule
 
 func (s *schedulerHandlerStub) GetRunReexecution(context.Context, string) (scheduler.PipelineRunReexecution, error) {
 	return s.runReexecution, nil
+}
+
+func (s *schedulerHandlerStub) GetRunResume(context.Context, string, scheduler.PipelineRunReexecution) (scheduler.PipelineRunResume, error) {
+	if s.resumeLookupErr != nil {
+		return scheduler.PipelineRunResume{}, s.resumeLookupErr
+	}
+	return s.resume, nil
+}
+
+func (s *schedulerHandlerStub) ResumeRun(_ context.Context, runID string) (scheduler.PipelineRun, error) {
+	s.resumeCalls++
+	s.resumeRunID = runID
+	if s.resumeErr != nil {
+		return scheduler.PipelineRun{}, s.resumeErr
+	}
+	return scheduler.PipelineRun{ID: "resumed-run", Trigger: scheduler.RunTriggerManual}, nil
 }
 
 func (s *schedulerHandlerStub) ReexecuteRun(_ context.Context, runID string) (scheduler.PipelineRun, error) {
@@ -155,6 +177,18 @@ func TestHandleGetRunIncludesReviewedPlanWhenPresent(t *testing.T) {
 	assert.Contains(t, response.Body.String(), `"reexecution":{"mode":"exact","selection":"all","execution_units":1}`)
 }
 
+func TestHandleGetRunStillLoadsWhenTheResumeLookupFails(t *testing.T) {
+	t.Parallel()
+	stub := &schedulerHandlerStub{resumeLookupErr: errors.New("writer ledger unavailable")}
+	router := chi.NewRouter()
+	RegisterSchedulerRoutes(router, &SchedulerAPI{Service: stub})
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/runs/run-id", nil))
+
+	require.Equal(t, http.StatusOK, response.Code)
+	assert.Contains(t, response.Body.String(), `"resume":null`, "the run stays readable; only the resume action is hidden")
+}
+
 func TestHandleReexecuteRunRequiresEmptyObjectAndReturnsAcceptedRun(t *testing.T) {
 	t.Parallel()
 	for _, body := range []string{`null`, `{"unexpected":true}`, `{}` + "\n" + `{}`} {
@@ -186,6 +220,56 @@ func TestHandleReexecuteRunReportsUnavailableAndActiveConflicts(t *testing.T) {
 	require.Equal(t, http.StatusConflict, response.Code)
 	assert.Contains(t, response.Body.String(), `"code":"pipeline_run_active"`)
 	assert.Contains(t, response.Body.String(), `"active_run_id":"active-run"`)
+}
+
+func TestHandleResumeRunRequiresEmptyObjectAndReturnsAcceptedRun(t *testing.T) {
+	t.Parallel()
+	for _, body := range []string{`null`, `{"unexpected":true}`, `{}` + "\n" + `{}`} {
+		stub := &schedulerHandlerStub{}
+		response := resumeRequest(stub, body)
+		assert.Equal(t, http.StatusBadRequest, response.Code)
+		assert.Contains(t, response.Body.String(), `"code":"invalid_request_body"`)
+		assert.Zero(t, stub.resumeCalls)
+	}
+
+	stub := &schedulerHandlerStub{}
+	response := resumeRequest(stub, `{}`)
+	require.Equal(t, http.StatusAccepted, response.Code)
+	assert.Equal(t, 1, stub.resumeCalls)
+	assert.Equal(t, "failed-run", stub.resumeRunID)
+	assert.Contains(t, response.Body.String(), `"id":"resumed-run"`)
+}
+
+func TestHandleResumeRunReportsUnavailableAndActiveConflicts(t *testing.T) {
+	t.Parallel()
+	unavailable := &scheduler.RunResumeUnavailableError{Reason: "analytics.orders was written by another run since it completed"}
+	response := resumeRequest(&schedulerHandlerStub{resumeErr: unavailable}, `{}`)
+	require.Equal(t, http.StatusConflict, response.Code)
+	assert.Contains(t, response.Body.String(), `"code":"run_resume_unavailable"`)
+	assert.Contains(t, response.Body.String(), `"reason":"analytics.orders was written by another run since it completed"`)
+
+	active := &scheduler.PipelineRunActiveError{PipelineID: "pipeline-id", ActiveRunID: "active-run"}
+	response = resumeRequest(&schedulerHandlerStub{resumeErr: active}, `{}`)
+	require.Equal(t, http.StatusConflict, response.Code)
+	assert.Contains(t, response.Body.String(), `"code":"pipeline_run_active"`)
+
+	response = resumeRequest(&schedulerHandlerStub{resumeErr: scheduler.ErrSchedulerNotOwner}, `{}`)
+	require.Equal(t, http.StatusConflict, response.Code)
+	assert.Contains(t, response.Body.String(), `"code":"scheduler_not_owner"`)
+}
+
+func TestHandleGetRunIncludesTheResumeCapability(t *testing.T) {
+	t.Parallel()
+	stub := &schedulerHandlerStub{resume: scheduler.PipelineRunResume{
+		Applicable: true, Available: true, ReusedUnits: 2, RunUnits: 1, InterruptedUnits: 1,
+	}}
+	router := chi.NewRouter()
+	RegisterSchedulerRoutes(router, &SchedulerAPI{Service: stub})
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/runs/run-id", nil))
+
+	require.Equal(t, http.StatusOK, response.Code)
+	assert.Contains(t, response.Body.String(), `"resume":{"applicable":true,"available":true,"reused_units":2,"run_units":1,"interrupted_units":1}`)
 }
 
 func TestHandleCancelRunRequiresEmptyObjectAndReturnsAcceptedRun(t *testing.T) {
@@ -340,6 +424,15 @@ func reexecuteRequest(stub *schedulerHandlerStub, body string) *httptest.Respons
 	router := chi.NewRouter()
 	RegisterSchedulerRoutes(router, &SchedulerAPI{Service: stub})
 	request := httptest.NewRequest(http.MethodPost, "/api/runs/original-run/reexecute", strings.NewReader(body))
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	return response
+}
+
+func resumeRequest(stub *schedulerHandlerStub, body string) *httptest.ResponseRecorder {
+	router := chi.NewRouter()
+	RegisterSchedulerRoutes(router, &SchedulerAPI{Service: stub})
+	request := httptest.NewRequest(http.MethodPost, "/api/runs/failed-run/resume", strings.NewReader(body))
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, request)
 	return response

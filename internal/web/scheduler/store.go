@@ -854,6 +854,82 @@ func (s *Store) insertRunUnits(ctx context.Context, execer runSpecExecer, runID 
 	return nil
 }
 
+// markKeptRunUnits turns freshly queued units into records of results kept from
+// an earlier run. They are "skipped" so every consumer that only reasons about
+// work done by this run (recovery, success checks, step bridging) ignores them,
+// and reused_from_run_id says whose result they are.
+func (s *Store) markKeptRunUnits(
+	ctx context.Context,
+	execer runSpecExecer,
+	runID string,
+	units []PipelineRunUnit,
+	keptFrom map[int]string,
+) error {
+	for _, unit := range units {
+		sourceRun := strings.TrimSpace(keptFrom[unit.Position])
+		if sourceRun == "" {
+			return fmt.Errorf("kept execution unit %d has no source run", unit.Position)
+		}
+		result, err := execer.ExecContext(ctx, `
+			UPDATE pipeline_run_units
+			SET status = ?, started_at = ?, finished_at = ?, attempts = ?, reused_from_run_id = ?
+			WHERE run_id = ? AND position = ? AND status = ?`,
+			string(PipelineRunUnitSkipped), nullTime(unit.StartedAt), nullTime(unit.FinishedAt),
+			max(unit.Attempts, 0), sourceRun, runID, unit.Position, string(PipelineRunUnitQueued))
+		if err := expectOneRunUnitUpdate(result, err, runID, unit.Position, PipelineRunUnitSkipped); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// claimRunResume records that runID resumed resumedFrom. A run can be resumed
+// once, so a second claim fails on the UNIQUE key.
+func (s *Store) claimRunResume(ctx context.Context, execer runSpecExecer, runID, resumedFrom string) error {
+	_, err := execer.ExecContext(ctx,
+		`INSERT INTO pipeline_run_resumes (run_id, resumed_from_run_id) VALUES (?, ?)`, runID, resumedFrom)
+	return err
+}
+
+func isRunResumeClaimConstraint(err error) bool {
+	var sqliteErr *sqlite.Error
+	return errors.As(err, &sqliteErr) &&
+		(sqliteErr.Code() == sqlite3.SQLITE_CONSTRAINT_UNIQUE || sqliteErr.Code() == sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY) &&
+		strings.Contains(sqliteErr.Error(), "pipeline_run_resumes.resumed_from_run_id")
+}
+
+// resumedBy returns the run that resumed runID, when there is one.
+func (s *Store) resumedBy(ctx context.Context, runID string) (string, bool, error) {
+	var resumedBy string
+	err := s.db.QueryRowContext(ctx,
+		`SELECT run_id FROM pipeline_run_resumes WHERE resumed_from_run_id = ?`, runID).Scan(&resumedBy)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return resumedBy, true, nil
+}
+
+// keptUnitPositions lists the units this run keeps from an earlier run.
+func (s *Service) keptUnitPositions(ctx context.Context, run PipelineRun) ([]int, error) {
+	if run.ConfirmedPlan == nil {
+		return nil, nil
+	}
+	units, err := s.store.ListRunUnits(ctx, run.ID)
+	if err != nil {
+		return nil, fmt.Errorf("load kept execution units: %w", err)
+	}
+	var positions []int
+	for _, unit := range units {
+		if unit.ReusedFromRunID != "" {
+			positions = append(positions, unit.Position)
+		}
+	}
+	return positions, nil
+}
+
 func (s *Store) CreateWithSpec(ctx context.Context, run PipelineRun, spec runSpecV1) (string, error) {
 	return s.createWithSpecAndPlan(ctx, run, spec, nil)
 }
@@ -983,7 +1059,7 @@ func (s *Store) ListRunUnits(ctx context.Context, runID string) ([]PipelineRunUn
 	}
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT position, asset_id, asset_name, start_date, end_date, render_index,
-		       reason, status, started_at, finished_at, error
+		       reason, status, started_at, finished_at, error, attempts, reused_from_run_id
 		FROM pipeline_run_units
 		WHERE run_id = ?
 		ORDER BY position`, runID)
@@ -995,10 +1071,11 @@ func (s *Store) ListRunUnits(ctx context.Context, runID string) ([]PipelineRunUn
 	for rows.Next() {
 		var unit PipelineRunUnit
 		var startDate, endDate, status string
-		var startedAt, finishedAt, unitError sql.NullString
+		var startedAt, finishedAt, unitError, reusedFrom sql.NullString
 		if err := rows.Scan(
 			&unit.Position, &unit.AssetID, &unit.AssetName, &startDate, &endDate,
 			&unit.RenderIndex, &unit.Reason, &status, &startedAt, &finishedAt, &unitError,
+			&unit.Attempts, &reusedFrom,
 		); err != nil {
 			return nil, err
 		}
@@ -1011,6 +1088,7 @@ func (s *Store) ListRunUnits(ctx context.Context, runID string) ([]PipelineRunUn
 		unit.StartedAt = parseOptionalTime(startedAt)
 		unit.FinishedAt = parseOptionalTime(finishedAt)
 		unit.Error = unitError.String
+		unit.ReusedFromRunID = reusedFrom.String
 		units = append(units, unit)
 	}
 	if err := rows.Err(); err != nil {
@@ -1080,9 +1158,9 @@ func (s *Store) UpdateRunUnit(ctx context.Context, runID string, event PipelineR
 	}
 	result, err := s.db.ExecContext(ctx, `
 		UPDATE pipeline_run_units
-		SET status = ?, finished_at = ?, error = ?
+		SET status = ?, finished_at = ?, error = ?, attempts = MAX(attempts, ?)
 		WHERE run_id = ? AND position = ? AND status IN (?, ?)`,
-		string(event.Status), formatTime(finishedAt), stringValue(event.Error), runID, event.Position,
+		string(event.Status), formatTime(finishedAt), stringValue(event.Error), max(event.Attempts, 0), runID, event.Position,
 		string(PipelineRunUnitQueued), string(PipelineRunUnitRunning))
 	return expectOneRunUnitUpdate(result, err, runID, event.Position, event.Status)
 }

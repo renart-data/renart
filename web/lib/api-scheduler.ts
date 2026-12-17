@@ -86,6 +86,10 @@ export async function reexecutePipelineRun(runId: PipelineRun["id"]) {
   return fetchJSONWithBody<TriggerPipelineResponse>(`/api/runs/${runId}/reexecute`, "POST", {});
 }
 
+export async function resumePipelineRun(runId: PipelineRun["id"]) {
+  return fetchJSONWithBody<TriggerPipelineResponse>(`/api/runs/${runId}/resume`, "POST", {});
+}
+
 export async function cancelPipelineRun(runId: PipelineRun["id"]) {
   return fetchJSONWithBody<TriggerPipelineResponse>(`/api/runs/${runId}/cancel`, "POST", {});
 }

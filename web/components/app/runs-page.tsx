@@ -55,6 +55,7 @@ import type {
   PipelineRunPlan,
   PipelineRunStep,
   PipelineRunUnit,
+  TriggerPipelineResponse,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { awaitWorkspaceSaves } from "@/lib/workspace-save-barrier";
@@ -375,6 +376,7 @@ export function AppRunDetailPage({
     plan,
     units,
     reexecution,
+    resume,
     loadingRunId,
     busyPipeline,
     cancellingRunId,
@@ -382,6 +384,7 @@ export function AppRunDetailPage({
     selectRun,
     triggerPipeline,
     reexecuteRun,
+    resumeRun,
     cancelRun,
   } = usePipelineRuns({
     selectedRunId: runId,
@@ -442,28 +445,46 @@ export function AppRunDetailPage({
     const source: PipelineRunSource = run.snapshot_version_id
       ? { source: "snapshot", snapshot_version_id: run.snapshot_version_id }
       : { source: "working_tree" };
+    await startAndOpenRun(
+      () =>
+        exactReplay
+          ? reexecuteRun(run)
+          : (async () => {
+              if (source.source === "working_tree") {
+                await awaitWorkspaceSaves();
+              }
+              return triggerPipeline(run.pipeline_id, {
+                ...source,
+                ...(executionContextResolved && run.win_start && run.win_end
+                  ? {
+                      environment: run.environment,
+                      start: run.win_start,
+                      end: run.win_end,
+                    }
+                  : {}),
+              });
+            })(),
+      { rejected: "The rerun was not accepted.", queuedTitle: "Rerun queued" },
+    );
+  };
+  const resumeFailed = async () => {
+    if (!run) return;
+    await startAndOpenRun(() => resumeRun(run), {
+      rejected: "The resume was not accepted.",
+      queuedTitle: "Resume queued",
+    });
+  };
+  // Both actions queue a new run, then open it. Failures stay on this page.
+  const startAndOpenRun = async (
+    start: () => Promise<TriggerPipelineResponse>,
+    messages: { rejected: string; queuedTitle: string },
+  ) => {
     setRerunError(null);
     let acceptedRunId: string;
     try {
-      const response = exactReplay
-        ? await reexecuteRun(run)
-        : await (async () => {
-            if (source.source === "working_tree") {
-              await awaitWorkspaceSaves();
-            }
-            return triggerPipeline(run.pipeline_id, {
-              ...source,
-              ...(executionContextResolved && run.win_start && run.win_end
-                ? {
-                    environment: run.environment,
-                    start: run.win_start,
-                    end: run.win_end,
-                  }
-                : {}),
-            });
-          })();
+      const response = await start();
       if (response.status !== "ok" || !response.run?.id) {
-        throw new Error("The rerun was not accepted.");
+        throw new Error(messages.rejected);
       }
       acceptedRunId = response.run.id;
     } catch (cause) {
@@ -490,7 +511,7 @@ export function AppRunDetailPage({
       setRerunError({
         message: `Run ${acceptedRunId} was queued, but its details could not be opened${cause instanceof Error && cause.message ? `: ${cause.message}` : "."}`,
         linkedRunId: acceptedRunId,
-        title: "Rerun queued",
+        title: messages.queuedTitle,
         linkLabel: "Open queued run",
       });
     }
@@ -586,6 +607,15 @@ export function AppRunDetailPage({
     ? `Replays the retained source, environment, window, execution time, variables, modes, authorization, and ${exactUnitCount} execution ${exactUnitCount === 1 ? "unit" : "units"} after verifying the selected configuration. The new run is manual and cannot advance a schedule watermark.`
     : `Source: ${run.snapshot_version_id ? `${deploymentLabel(run.snapshot_ordinal, run.snapshot_version_id, "deployment")} (${run.snapshot_version_id})` : "current saved workspace"}. ${executionContextResolved ? `Recorded environment: ${rerunEnvironmentLabel}. Recorded window: ${rerunWindowLabel}.` : "The original effective environment and window are unavailable; current defaults are resolved when the run starts."} Current execution settings are used; full-refresh, backfill, sensor mode, variables, selection, authorization, and schedule-only context are not replayed.${reexecution?.reason ? ` Exact re-execution is unavailable because ${lowercaseFirst(reexecution.reason)}` : ""}`;
   const rerunUnavailable = !exactReplayAvailable && hasIncompleteRecordedWindow;
+  const resumeOffered = resume?.applicable === true;
+  const resumeAvailable = resumeOffered && resume?.available === true;
+  const resumeReusedUnits = resume?.reused_units ?? 0;
+  const resumeRunUnits = resume?.run_units ?? 0;
+  const resumeInterruptedUnits = resume?.interrupted_units ?? 0;
+  const resumeInterruptedAssets = (resume?.interrupted_assets ?? []).join(", ");
+  const resumeDescription = resumeAvailable
+    ? `Keeps the ${resumeReusedUnits} completed ${resumeReusedUnits === 1 ? "unit" : "units"} of this run and runs the remaining ${resumeRunUnits}, using the same source, plan, and settings.${resumeInterruptedUnits > 0 ? ` ${resumeInterruptedUnits} of them had already started and run again from the beginning${resumeInterruptedAssets ? ` (${resumeInterruptedAssets})` : ""}; check assets that append data first.` : ""} The new run is manual and cannot advance a schedule watermark.`
+    : `Resuming is unavailable because ${lowercaseFirst(resume?.reason || "the original run can no longer be verified")}. Run again with current settings instead.`;
   const runEnvironmentLabel = executionContextResolved
     ? run.environment || "default"
     : "execution context unavailable";
@@ -625,10 +655,35 @@ export function AppRunDetailPage({
                   {cancellationRequested ? "Stopping" : "Abort run"}
                 </Button>
               ) : null}
+              {resumeOffered ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex">
+                      <Button
+                        size="sm"
+                        onClick={() => void resumeFailed()}
+                        disabled={!resumeAvailable || busyPipeline === run.pipeline_id}
+                        aria-busy={busyPipeline === run.pipeline_id}
+                        aria-label="Resume failed"
+                        data-testid="resume-failed-run"
+                      >
+                        {busyPipeline === run.pipeline_id ? (
+                          <Loader2 data-icon="inline-start" className="animate-spin" />
+                        ) : (
+                          <Play data-icon="inline-start" />
+                        )}
+                        Resume failed
+                      </Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-sm">{resumeDescription}</TooltipContent>
+                </Tooltip>
+              ) : null}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     size="sm"
+                    variant={resumeAvailable ? "outline" : "default"}
                     onClick={() => void runAgain()}
                     disabled={busyPipeline === run.pipeline_id || rerunUnavailable}
                     aria-busy={busyPipeline === run.pipeline_id}
@@ -676,6 +731,13 @@ export function AppRunDetailPage({
             </span>
           </span>
         </div>
+        {resumeOffered ? (
+          <div className="px-3 pb-2 text-xs text-muted-foreground" data-testid="resume-context">
+            {resumeAvailable
+              ? `Resume failed keeps ${resumeReusedUnits} completed ${resumeReusedUnits === 1 ? "unit" : "units"} and runs ${resumeRunUnits}${resumeInterruptedUnits > 0 ? ` (${resumeInterruptedUnits} already started and run again from the beginning${resumeInterruptedAssets ? `: ${resumeInterruptedAssets}` : ""})` : ""}.`
+              : `Resume failed is unavailable: ${resume?.reason || "the original run can no longer be verified"}. Run again with current settings to start over.`}
+          </div>
+        ) : null}
         {rerunError ? (
           <div className="px-3 pb-2">
             <Alert variant="destructive">
@@ -954,12 +1016,36 @@ function RunPlanPanel({
                       </TableCell>
                       <TableCell className="max-w-56 py-2 text-xs">
                         <span>{humanizePlanValue(unit.reason)}</span>
+                        {unit.reused_from_run_id ? (
+                          <span className="mt-0.5 block text-muted-foreground">
+                            Result kept from{" "}
+                            <Link
+                              to="/runs/$runId"
+                              params={{ runId: unit.reused_from_run_id }}
+                              className="text-primary hover:underline"
+                              data-testid="run-unit-kept-from"
+                            >
+                              run {unit.reused_from_run_id}
+                            </Link>
+                          </span>
+                        ) : null}
+                        {unit.attempts && unit.attempts > 1 ? (
+                          <span
+                            className="mt-0.5 block text-muted-foreground"
+                            data-testid="run-unit-attempts"
+                          >
+                            {unit.attempts} attempts
+                          </span>
+                        ) : null}
                         {unit.error ? (
                           <span className="mt-0.5 block text-destructive">{unit.error}</span>
                         ) : null}
                       </TableCell>
                       <TableCell className="py-2">
-                        <RunUnitStatusPill status={unit.status} />
+                        <RunUnitStatusPill
+                          status={unit.status}
+                          kept={Boolean(unit.reused_from_run_id)}
+                        />
                       </TableCell>
                       <TableCell className="py-2 text-right font-mono text-xs text-muted-foreground">
                         {formatRunUnitDuration(unit)}
@@ -1070,7 +1156,20 @@ function RunPlanFact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function RunUnitStatusPill({ status }: { status: PipelineRunUnit["status"] }) {
+function RunUnitStatusPill({
+  status,
+  kept,
+}: {
+  status: PipelineRunUnit["status"];
+  kept?: boolean;
+}) {
+  if (kept) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+        Kept
+      </span>
+    );
+  }
   if (status !== "skipped") {
     return <StatusPill status={status} />;
   }

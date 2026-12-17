@@ -160,7 +160,7 @@ func (e *HybridBruinExecutor) RunAsset(ctx context.Context, req RunAssetRequest,
 			instance.MarkAs(scheduler.Running)
 			writeDirectRunLifecycle(printer, instance, nil, true, 0)
 			finishTask := beginRegistryTask(regRun, instance)
-			runErr := e.runDirectTask(runCtx, pp.Pipeline, instance, renderer, manager, seq, fullRefreshSeq, printer)
+			_, runErr := e.runDirectTaskWithRetry(runCtx, pp.Pipeline, instance, renderer, manager, seq, fullRefreshSeq, printer)
 			if runErr != nil {
 				finishTask(runErr)
 				instance.MarkAs(scheduler.Failed)
@@ -248,6 +248,10 @@ func (e *HybridBruinExecutor) RunPipeline(ctx context.Context, req RunPipelineRe
 	selectionMode := strings.TrimSpace(req.SelectionMode)
 	plannedExecution := selectionMode != "" &&
 		(selectionMode != PipelinePlanSelectionAll || req.PlanVersion >= PipelineExecutionPlanVersionV3)
+	if len(req.ReusedUnits) > 0 && !plannedExecution {
+		// An unplanned run derives its own units and would run the kept ones again.
+		return printer.buffer.Bytes(), errors.New("reused execution units require a reviewed execution plan")
+	}
 	if !plannedExecution && shouldFallbackToCLIRunPipeline(foundPipeline) {
 		return printer.buffer.Bytes(), fmt.Errorf("direct pipeline run is not supported for one or more asset types")
 	}
@@ -368,7 +372,7 @@ func (e *HybridBruinExecutor) RunPipeline(ctx context.Context, req RunPipelineRe
 			instance.MarkAs(scheduler.Running)
 			writeDirectRunLifecycle(printer, instance, nil, true, 0)
 			finishTask := beginRegistryTask(regRun, instance)
-			runErr := e.runDirectTask(runCtx, foundPipeline, instance, renderer, manager, seq, fullRefreshSeq, printer)
+			_, runErr := e.runDirectTaskWithRetry(runCtx, foundPipeline, instance, renderer, manager, seq, fullRefreshSeq, printer)
 			finishTask(runErr)
 			if runErr != nil {
 				instance.MarkAs(scheduler.Failed)
@@ -551,6 +555,9 @@ func (e *HybridBruinExecutor) runPlannedPipeline(
 		return printer.buffer.Bytes(), err
 	}
 
+	if len(req.ReusedUnits) > 0 {
+		return printer.buffer.Bytes(), errors.New("reused execution units require a plan with per-unit dependencies")
+	}
 	for _, unit := range req.ExecutionUnits {
 		asset := assetByName[unit.AssetName]
 		window, err := ResolveExecutionTimeWindow(
@@ -643,6 +650,10 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnits(
 	for index := range units {
 		nodes[index] = units[index].node
 	}
+	reusedUnits, err := markReusedExecutionUnits(nodes, req.ReusedUnits)
+	if err != nil {
+		return err
+	}
 	runner := executiongraph.Runner{
 		MaxActive:        executionMaxActiveSteps(req.MaxActiveSteps),
 		Workspace:        e.workspaceBudget,
@@ -671,11 +682,19 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnits(
 				status,
 				nil,
 				&finishedAt,
+				0,
 				eventErr,
 			)
 		},
 	}
 	writeDirectPlannedRunWindows(printer, units)
+	if reusedUnits > 0 {
+		_, _ = fmt.Fprintf(
+			printer,
+			"Resuming: %d of %d execution units were completed by an earlier run and are not run again.\n\n",
+			reusedUnits, len(units),
+		)
+	}
 	runStartedAt := time.Now()
 	unitSummaries := make([]*directRunSummary, len(units))
 	unitErrors := make([]error, len(units))
@@ -936,7 +955,7 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnit(
 	}
 	runCtx = context.WithValue(runCtx, bruinexecutor.ContextLogger, zap.NewNop().Sugar())
 	startedAt := time.Now().UTC()
-	if err := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "running", &startedAt, nil, nil); err != nil {
+	if err := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "running", &startedAt, nil, 0, nil); err != nil {
 		return fmt.Errorf("persist running execution unit %d: %w", unit.Position, err)
 	}
 
@@ -949,6 +968,7 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnit(
 		return req.AssetEvent(event)
 	}
 	results := make([]*scheduler.TaskExecutionResult, 0, len(pending))
+	unitAttempts := 0
 	unitStartedAt := time.Now()
 	defer func() {
 		_ = e.saveDirectRunLog(ctx, pp.Pipeline, s, unitRunID, req.Environment, window, []string{"renart", "run", unit.AssetName})
@@ -978,7 +998,8 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnit(
 			instance.MarkAs(scheduler.Running)
 			writeDirectRunLifecycle(printer, instance, nil, true, 0)
 			finishTask := beginRegistryTask(regRun, instance)
-			runErr := e.runDirectTask(runCtx, pp.Pipeline, instance, renderer, manager, seq, fullRefreshSeq, printer)
+			attempts, runErr := e.runDirectTaskWithRetry(runCtx, pp.Pipeline, instance, renderer, manager, seq, fullRefreshSeq, printer)
+			unitAttempts = max(unitAttempts, attempts)
 			finishTask(runErr)
 			if runErr != nil {
 				instance.MarkAs(scheduler.Failed)
@@ -999,7 +1020,7 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnit(
 				if status == "cancelled" {
 					unitStatus = "cancelled"
 				}
-				if eventErr := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, unitStatus, &startedAt, &finishedAt, resultErr); eventErr != nil {
+				if eventErr := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, unitStatus, &startedAt, &finishedAt, unitAttempts, resultErr); eventErr != nil {
 					resultErr = errors.Join(resultErr, fmt.Errorf("persist failed execution unit %d: %w", unit.Position, eventErr))
 				}
 				return resultErr
@@ -1009,7 +1030,7 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnit(
 				instance.MarkAs(scheduler.Failed)
 				results = append(results, &scheduler.TaskExecutionResult{Instance: instance, Error: resultErr})
 				finishedAt := time.Now().UTC()
-				if eventErr := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "failed", &startedAt, &finishedAt, resultErr); eventErr != nil {
+				if eventErr := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "failed", &startedAt, &finishedAt, unitAttempts, resultErr); eventErr != nil {
 					resultErr = errors.Join(resultErr, fmt.Errorf("persist failed execution unit %d: %w", unit.Position, eventErr))
 				}
 				return resultErr
@@ -1021,7 +1042,7 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnit(
 		if !progressed {
 			resultErr := errors.New("direct run stalled: no runnable task instances remained")
 			finishedAt := time.Now().UTC()
-			if eventErr := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "failed", &startedAt, &finishedAt, resultErr); eventErr != nil {
+			if eventErr := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "failed", &startedAt, &finishedAt, unitAttempts, resultErr); eventErr != nil {
 				resultErr = errors.Join(resultErr, eventErr)
 			}
 			return resultErr
@@ -1033,7 +1054,7 @@ func (e *HybridBruinExecutor) runPlannedPipelineUnit(
 		buildDirectRunSummary(results, time.Since(unitStartedAt)),
 	)
 	finishedAt := time.Now().UTC()
-	if err := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "success", &startedAt, &finishedAt, nil); err != nil {
+	if err := emitPipelineExecutionUnitEvent(req.UnitEvent, unit.Position, "success", &startedAt, &finishedAt, unitAttempts, nil); err != nil {
 		return fmt.Errorf("persist successful execution unit %d: %w", unit.Position, err)
 	}
 	return nil
@@ -1056,6 +1077,7 @@ func emitPipelineExecutionUnitEvent(
 	position int,
 	status string,
 	startedAt, finishedAt *time.Time,
+	attempts int,
 	err error,
 ) error {
 	if onEvent == nil {
@@ -1063,6 +1085,7 @@ func emitPipelineExecutionUnitEvent(
 	}
 	event := PipelineExecutionUnitEvent{
 		Position: position, Status: status, StartedAt: startedAt, FinishedAt: finishedAt,
+		Attempts: attempts,
 	}
 	if err != nil {
 		event.Error = err.Error()
@@ -1111,14 +1134,20 @@ func (e *HybridBruinExecutor) runDirectTask(
 		runErr = e.directTaskGate(taskCtx, instance)
 	}
 	if runErr == nil {
-		runErr = e.checkRuntimeAssetAccess(taskCtx, pl, asset, renderer)
+		runErr = markNonRetryable(
+			e.checkRuntimeAssetAccess(taskCtx, pl, asset, renderer),
+			"the asset is not allowed to run in this environment",
+		)
 	}
 	if runErr == nil {
 		connectionNames, connectionErr := directTaskConnectionNames(pl, instance)
 		if connectionErr != nil {
-			runErr = connectionErr
+			runErr = markNonRetryable(connectionErr, "the asset's connections are not configured")
 		} else {
-			runErr = preflightRuntimeConnections(manager, connectionNames...)
+			runErr = markNonRetryable(
+				preflightRuntimeConnections(manager, connectionNames...),
+				"the asset's connections are not configured",
+			)
 		}
 	}
 	executionSeq := seq
@@ -1554,4 +1583,21 @@ func buildDirectRunAssetRenderer(pp *directPipelineInfo, timeWindow ExecutionTim
 		jinja.Context(pp.Pipeline.Variables.Value()),
 		macroContent,
 	), nil
+}
+
+// markReusedExecutionUnits flags the nodes an earlier run already completed so
+// the graph treats them as satisfied dependencies. Positions must be unique
+// and inside the plan; anything else is a corrupt resume request and fails
+// before any work starts.
+func markReusedExecutionUnits(nodes []executiongraph.Node, reused []int) (int, error) {
+	for _, position := range reused {
+		if position < 0 || position >= len(nodes) {
+			return 0, fmt.Errorf("reused execution unit %d is outside the plan", position)
+		}
+		if nodes[position].Satisfied {
+			return 0, fmt.Errorf("reused execution unit %d is listed twice", position)
+		}
+		nodes[position].Satisfied = true
+	}
+	return len(reused), nil
 }

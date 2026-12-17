@@ -1297,6 +1297,49 @@ blocked, incomplete, or drifted runs instead advertise the distinct
 current-settings action; a stale exact request fails with
 `409 exact_reexecution_unavailable` rather than silently changing behavior.
 
+A failed or cancelled run with a v3 plan also exposes a `resume` capability
+(`GET /api/runs/{id}`) and `POST /api/runs/{id}/resume`. Resume builds on the
+exact re-execution candidate and keeps the reviewed plan whole, because trimming
+its units would break the plan, configuration and contract digests. Kept units
+are recorded on the new run's `pipeline_run_units` rows as `skipped` with
+`reused_from_run_id` naming the run that executed them (collapsed across a
+chain of resumes), written in the admission transaction. Recovery, success
+finalization and step bridging already ignore `skipped` rows, so a kept unit can
+never replay as a new write. `RunRequest.ReusedUnitPositions` becomes
+`ExecutionPlan.ReusedUnits` and `executiongraph.Node.Satisfied`: a satisfied node
+counts as a completed dependency, takes no budget slot and emits no event.
+Reusing positions on a plan without per-unit dependencies is refused. The
+capability fails closed through `ValidateResume` (`cmd/run_resume.go`): every
+kept asset's destination must still list the kept unit's completion ID
+(`<run>/unit/<position>`) as its latest writer, so another run's write, an
+ambiguous writer or an open write claim blocks resume with a stated reason;
+`409 run_resume_unavailable` carries it. A kept asset whose destination the run did
+not pin exactly also blocks resume, since there is nothing to compare. A run can
+be resumed once (`pipeline_run_resumes`, UNIQUE on the resumed run), so a second
+resume cannot run its unfinished units again; the resumed run is resumed in turn.
+Units that had started before the stop begin again from the start and are
+counted in the capability so the UI can say so. `GET /api/runs/{id}` reuses the
+source/configuration verification of `GetRunReexecution` for the capability and
+omits the capability, rather than failing the page, when its lookup errors.
+
+Automatic retries live in `service/direct_run_retry.go` and wrap
+`runDirectTask` at its three call sites, so every attempt shares one running
+step, target-write claim, unit and concurrency-budget slot, and cancellation of
+the run context ends a backoff wait. The count is asset `retries` (which already
+carries `default.retries`), then pipeline `retries`, capped at 10; the wait is
+`rerun_cooldown` when set and otherwise a jittered 5s-doubling backoff capped at
+one minute. `classifyDirectRetry` allow-lists operator families whose second
+attempt converges on the same destination state; append, free-form SQL, SCD2,
+Data Vault, DDL, ingestr, other Python and assets with hooks are never retried,
+and API-append and managed Python loads are retried only until the operator
+reports its write start (`withTargetWriteStartCallback`). Access, connection
+preflight and sensor-timeout errors are marked non-retryable, and only the final
+failure becomes an asset event, since a `failed` event marks the target dirty.
+Each attempt and the reason a retry did not happen go to the run log; the unit's
+`attempts` count is persisted. Retry state is deliberately in memory: after a
+restart reconciliation fails the run and resume is the recovery path, so the
+remaining budget is not carried over.
+
 Before applying either Renart or River migrations, `Store` runs SQLite's
 `quick_check` against the shared state database unless the same database was
 closed cleanly, has not changed since, has no pending WAL, and the embedded

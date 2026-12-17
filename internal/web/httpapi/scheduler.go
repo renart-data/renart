@@ -25,6 +25,8 @@ type SchedulerHandlers interface {
 	ListRunUnits(ctx context.Context, runID string) ([]scheduler.PipelineRunUnit, error)
 	GetRunReexecution(ctx context.Context, runID string) (scheduler.PipelineRunReexecution, error)
 	ReexecuteRun(ctx context.Context, runID string) (scheduler.PipelineRun, error)
+	GetRunResume(ctx context.Context, runID string, reexecution scheduler.PipelineRunReexecution) (scheduler.PipelineRunResume, error)
+	ResumeRun(ctx context.Context, runID string) (scheduler.PipelineRun, error)
 	CancelRun(ctx context.Context, runID string) (scheduler.PipelineRun, error)
 }
 
@@ -40,6 +42,7 @@ func RegisterSchedulerRoutes(router chi.Router, handlers *SchedulerAPI) {
 	router.Get("/api/runs", handlers.HandleListRuns)
 	router.Get("/api/runs/{id}", handlers.HandleGetRun)
 	router.Post("/api/runs/{id}/reexecute", handlers.HandleReexecuteRun)
+	router.Post("/api/runs/{id}/resume", handlers.HandleResumeRun)
 	router.Post("/api/runs/{id}/cancel", handlers.HandleCancelRun)
 }
 
@@ -188,9 +191,15 @@ func (h *SchedulerAPI) HandleGetRun(w http.ResponseWriter, r *http.Request) {
 		webapi.WriteBadRequest(w, "run_get_failed", err.Error())
 		return
 	}
+	// Resuming is an optional action on the page: a lookup failure hides the
+	// action instead of making the run unreadable.
+	var resume any
+	if capability, err := h.Service.GetRunResume(r.Context(), runID, reexecution); err == nil {
+		resume = capability
+	}
 	webapi.WriteJSON(w, http.StatusOK, map[string]any{
 		"status": "ok", "run": run, "logs": logs, "steps": steps,
-		"plan": planResponse, "units": units, "reexecution": reexecution,
+		"plan": planResponse, "units": units, "reexecution": reexecution, "resume": resume,
 	})
 }
 
@@ -220,6 +229,39 @@ func (h *SchedulerAPI) HandleReexecuteRun(w http.ResponseWriter, r *http.Request
 			return
 		}
 		webapi.WriteBadRequest(w, "run_reexecution_failed", err.Error())
+		return
+	}
+	webapi.WriteJSON(w, http.StatusAccepted, map[string]any{"status": "ok", "run": run})
+}
+
+// HandleResumeRun starts a new run that keeps a finished run's completed units
+// and runs only the rest of its reviewed plan.
+func (h *SchedulerAPI) HandleResumeRun(w http.ResponseWriter, r *http.Request) {
+	if _, err := decodeJSONObject[struct{}](w, r, 0); err != nil {
+		webapi.WriteBadRequest(w, "invalid_request_body", err.Error())
+		return
+	}
+	run, err := h.Service.ResumeRun(r.Context(), chi.URLParam(r, "id"))
+	if err != nil {
+		if errors.Is(err, scheduler.ErrSchedulerNotOwner) {
+			webapi.WriteConflict(w, "scheduler_not_owner", err.Error())
+			return
+		}
+		var activeRun *scheduler.PipelineRunActiveError
+		if errors.As(err, &activeRun) {
+			webapi.WriteErrorWithDetails(w, http.StatusConflict, "pipeline_run_active", err.Error(), map[string]string{
+				"pipeline_id": activeRun.PipelineID, "active_run_id": activeRun.ActiveRunID,
+			})
+			return
+		}
+		var unavailable *scheduler.RunResumeUnavailableError
+		if errors.As(err, &unavailable) {
+			webapi.WriteErrorWithDetails(w, http.StatusConflict, "run_resume_unavailable", err.Error(), map[string]string{
+				"reason": strings.TrimSpace(unavailable.Reason),
+			})
+			return
+		}
+		webapi.WriteBadRequest(w, "run_resume_failed", err.Error())
 		return
 	}
 	webapi.WriteJSON(w, http.StatusAccepted, map[string]any{"status": "ok", "run": run})

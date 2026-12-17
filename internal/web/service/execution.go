@@ -1787,6 +1787,7 @@ func (s *ExecutionService) materializePipelineRun(ctx context.Context, spec Pipe
 		)
 		request.Prerequisites = append([]PipelinePlanPrerequisite(nil), spec.Plan.Prerequisites...)
 		request.ExecutionUnits = append([]PipelineExecutionUnit(nil), spec.Plan.Units...)
+		request.ReusedUnits = append([]int(nil), spec.Plan.ReusedUnits...)
 	}
 	output, runErr := s.deps.Executor.RunPipeline(ctx, request, onChunk)
 
@@ -2611,6 +2612,7 @@ func schedulerPipelineRunUnitEvent(event PipelineExecutionUnitEvent) webschedule
 	return webscheduler.PipelineRunUnitEvent{
 		Position: event.Position, Status: status,
 		StartedAt: event.StartedAt, FinishedAt: event.FinishedAt, Error: event.Error,
+		Attempts: event.Attempts,
 	}
 }
 

@@ -105,6 +105,9 @@ type ExecutionPlan struct {
 	Contracts      []ExecutionContract
 	Prerequisites  []Prerequisite
 	Units          []ExecutionUnit
+	// ReusedUnits are positions an earlier run already completed. A resumed
+	// run keeps the full reviewed plan and does not run these again.
+	ReusedUnits []int
 }
 
 type ExecutionUnit struct {
@@ -125,6 +128,9 @@ type ExecutionUnitEvent struct {
 	StartedAt  *time.Time
 	FinishedAt *time.Time
 	Error      string
+	// Attempts is how many times the task ran, retries included. It is set on
+	// terminal events of units that ran.
+	Attempts int
 }
 
 type ResolvedRunContext struct {
@@ -156,7 +162,10 @@ type PipelineRequest struct {
 	ExecutionContracts []ExecutionContract
 	Prerequisites      []Prerequisite
 	ExecutionUnits     []ExecutionUnit
-	UnitEvent          func(ExecutionUnitEvent) error
+	// ReusedUnits are positions in ExecutionUnits that an earlier run already
+	// completed; they count as satisfied dependencies and are not executed.
+	ReusedUnits []int
+	UnitEvent   func(ExecutionUnitEvent) error
 	// OnExecutionUnitsResolved must succeed after a dynamic full-pipeline plan
 	// is normalized and before the first unit starts.
 	OnExecutionUnitsResolved func([]ExecutionUnit) error

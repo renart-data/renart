@@ -1,6 +1,6 @@
 ---
 title: Runs & history
-description: What a run records, how to read a failure, and how to re-run.
+description: What a run records, how to read a failure, and how to retry, resume, or re-run.
 ---
 
 Open **Run → Runs** to inspect manual, scheduled, and API-triggered pipeline
@@ -53,6 +53,55 @@ schedule's watermark.
 Otherwise the action is **Run again with current settings**. Its review explains
 which source and context remain available and which current settings will be
 used. Do not treat that fallback as an exact replay of the failed run.
+
+## Retries
+
+Set **Retries** under **Pipeline settings → Run behavior** to repeat a failed
+asset automatically, up to 10 times. Set **Rerun cooldown (seconds)** to choose
+the wait before each retry. Without one, the wait starts at 5 seconds, doubles
+with every retry, and stops growing at one minute.
+
+Renart retries only when a second attempt is known to be safe. A retry never
+leaves a second copy of the data behind:
+
+- **Retried:** tables and views that are replaced, truncated and reloaded,
+  deleted and reinserted, merged, or rebuilt by time interval; seeds; Load and
+  API assets that replace or merge; and sensors that could not connect.
+- **Retried only before the write starts:** API assets that append, and Python
+  assets whose result Renart loads into a table. A retried Python asset runs
+  your code again, so make sure what it does outside Renart is safe to repeat.
+- **Never retried:** assets that append, free-form SQL, SCD2, Data Vault and DDL
+  materializations, ingestr assets, other Python assets, and any asset with
+  pre or post hooks. The run output says why the asset was not retried.
+- **Never retried, whatever the setting:** a stopped run, a missing connection or
+  denied access, a sensor that already waited for its full timeout, and quality
+  checks.
+
+Every attempt and every wait is written to the run output, and the execution
+units table shows how many attempts a unit needed. Retries use the asset's
+single place in the run, so they never exceed the pipeline's concurrency limits,
+and **Abort run** ends a wait at once. An asset's own **Retries** value, or a default
+retries value in the pipeline file, replaces the pipeline's.
+
+## Resume a failed run
+
+When a failed or stopped run completed part of its plan, **Resume failed** starts
+a new run that keeps those results and runs only the units that failed, were
+stopped, or never started. It uses the same source, plan, environment, window,
+variables, and settings as the original. The units it keeps are marked **Kept**
+and link to the run that produced them.
+
+A unit that had already started, including the one that failed, begins again
+from the start. The review names those assets, so check any that append data
+before resuming.
+
+Resume is available only while Renart can show that the kept results still hold:
+the source and configuration are unchanged, and nothing else has written the
+kept assets' destinations since. If that is no longer true, the button is
+disabled with the reason, and **Run again with current settings** remains. A run
+can be resumed once; if the resumed run fails as well, resume that run instead.
+The new run is manual and does not advance a schedule's watermark. A run cut
+short by restarting Renart is marked failed and can be resumed like any other.
 
 ## Retention
 

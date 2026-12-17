@@ -791,6 +791,25 @@ func (s *webServer) GetRunReexecution(ctx context.Context, runID string) (websch
 	return s.schedulerSvc.GetRunReexecution(ctx, runID)
 }
 
+func (s *webServer) GetRunResume(ctx context.Context, runID string, reexecution webscheduler.PipelineRunReexecution) (webscheduler.PipelineRunResume, error) {
+	if s.schedulerSvc == nil {
+		return webscheduler.PipelineRunResume{}, fmt.Errorf("scheduler is not initialized")
+	}
+	capability, err := s.schedulerSvc.GetRunResume(ctx, runID, reexecution)
+	if err != nil && s.logger != nil {
+		// Run details hide the resume action when this fails; leave a trace why.
+		s.logger.Warn("resume capability lookup failed", zap.String("run_id", runID), zap.Error(err))
+	}
+	return capability, err
+}
+
+func (s *webServer) ResumeRun(ctx context.Context, runID string) (webscheduler.PipelineRun, error) {
+	if s.schedulerSvc == nil {
+		return webscheduler.PipelineRun{}, fmt.Errorf("scheduler is not initialized")
+	}
+	return s.schedulerSvc.ResumeRun(ctx, runID)
+}
+
 func (s *webServer) ReexecuteRun(ctx context.Context, runID string) (webscheduler.PipelineRun, error) {
 	if s.schedulerSvc == nil {
 		return webscheduler.PipelineRun{}, fmt.Errorf("scheduler is not initialized")

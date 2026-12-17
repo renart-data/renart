@@ -30,7 +30,8 @@ func (s *cancellableSensorWait) Run(ctx context.Context, task scheduler.TaskInst
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		return fmt.Errorf("Sensor timed out after %s", timeout)
+		// The sensor already waited its full timeout; retrying would multiply it.
+		return markNonRetryable(fmt.Errorf("Sensor timed out after %s", timeout), "the sensor already waited for its full timeout")
 	}
 	for {
 		if waitCtx.Err() != nil {

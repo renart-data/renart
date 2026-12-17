@@ -59,12 +59,25 @@ CREATE TABLE IF NOT EXISTS pipeline_run_units (
     started_at TEXT,
     finished_at TEXT,
     error TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    reused_from_run_id TEXT
+        CHECK (reused_from_run_id IS NULL OR reused_from_run_id <> ''),
     PRIMARY KEY (run_id, position),
     FOREIGN KEY(run_id) REFERENCES pipeline_runs(id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_pipeline_run_units_run_status
     ON pipeline_run_units (run_id, status, position);
+
+-- A run can be resumed once: the resumed run takes over its unfinished units,
+-- so a second resume would run them again. The UNIQUE key makes that atomic.
+-- resumed_from_run_id is provenance, not a foreign key, so pruning the
+-- original run never blocks or rewrites the run that resumed it.
+CREATE TABLE IF NOT EXISTS pipeline_run_resumes (
+    run_id TEXT PRIMARY KEY,
+    resumed_from_run_id TEXT NOT NULL UNIQUE CHECK (resumed_from_run_id <> ''),
+    FOREIGN KEY(run_id) REFERENCES pipeline_runs(id) ON DELETE CASCADE
+);
 
 -- Pipeline-scope execution claims namespaced path and stable-UUID aliases. The
 -- path alias bridges pre-upgrade active rows; UUID keeps the slot stable across
